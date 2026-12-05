@@ -24,7 +24,7 @@
     pdfWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
     docx: 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js',
     xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-    qrcode: 'https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js',
+    qrcode: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js',
     jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
     tesseract: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
   };
@@ -415,7 +415,7 @@
                 </div>
               </div>
               <div style="display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;padding:16px">
-                <canvas id="qrCanvas"></canvas>
+                <canvas id="qrCanvas" width="220" height="220"></canvas>
               </div>
             </div>
           </div>`;
@@ -432,7 +432,26 @@
             const payload = mode.value === 'wifi'
               ? `WIFI:T:WPA;S:${$('#qrSsid', root).value};P:${$('#qrPass', root).value};;`
               : ($('#qrVal', root).value || 'https://example.com');
-            new window.QRious({ element: canvas, value: payload, size: 220, level: 'M' });
+            const qr = window.qrcode(0, 'M');
+            qr.addData(payload);
+            qr.make();
+            const count = qr.getModuleCount();
+            const size = 220;
+            const pad = 12;
+            const cell = (size - pad * 2) / count;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = '#000000';
+            for (let r = 0; r < count; r++) {
+              for (let c = 0; c < count; c++) {
+                if (qr.isDark(r, c)) {
+                  ctx.fillRect(Math.floor(pad + c * cell), Math.floor(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+                }
+              }
+            }
           } catch (e) {
             canvas.parentElement.innerHTML = `<span class="status-err">QR Error: ${e.message}</span>`;
           }
