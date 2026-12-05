@@ -401,18 +401,20 @@
     // 3. Security & Encoding
     {
       id: 'password-gen',
-      name: 'Password Generator',
+      name: 'Password Generator & Vault',
       icon: '🔑',
       category: 'Security & Encoding',
-      keywords: 'password random secure generator entropy',
-      desc: 'Generate cryptographically random passwords using window.crypto.',
+      keywords: 'password random secure generator vault firebase save',
+      desc: 'Generate strong passwords with a strength meter and save them to your local or Firebase cloud vault.',
       render: (root) => {
+        const LOCAL_VAULT = 'synergy_pw_vault';
+        const LOCAL_FB_CFG = 'synergy_fb_config';
         root.innerHTML = `
           <div class="panel">
             <div class="grid-2">
               <div>
                 <label class="field-label">Length: <span id="pwLenVal">16</span></label>
-                <input id="pwLen" type="range" min="6" max="64" value="16" style="width:100%" />
+                <input id="pwLen" type="range" min="6" max="64" value="16" />
               </div>
               <div class="row" style="align-items:center;padding-top:14px">
                 <label><input type="checkbox" id="pwUpper" checked /> A-Z</label>
@@ -424,12 +426,63 @@
             <div class="row" style="margin:14px 0">
               <button class="btn btn-primary btn-sm" id="pwGen">Generate</button>
               <button class="btn btn-sm" id="pwCopy">Copy</button>
+              <span id="pwStrengthLbl" style="font-size:0.8rem;color:var(--text-muted)"></span>
             </div>
             <div id="pwOut" class="output-box" style="font-size:1.1rem"></div>
+            <div class="strength-bar"><div id="pwStrengthBar" class="strength-fill"></div></div>
+          </div>
+
+          <div class="panel">
+            <div class="row" style="justify-content:space-between;margin-bottom:12px">
+              <div>
+                <h3 style="margin:0;font-size:1rem">Password Vault</h3>
+                <small id="vaultModeLbl" style="color:var(--text-muted)">Local Browser Vault (Sign in to Firebase to sync across devices)</small>
+              </div>
+              <div id="fbAuthControls" class="row"></div>
+            </div>
+
+            <div class="grid-3">
+              <div><label class="field-label">Site / Label</label><input id="pwLabel" type="text" placeholder="e.g. GitHub, Gmail" /></div>
+              <div><label class="field-label">Username / Email (optional)</label><input id="pwUser" type="text" placeholder="you@example.com" /></div>
+              <div style="display:flex;align-items:end"><button class="btn btn-primary btn-sm" id="pwSave" style="width:100%;justify-content:center">Save Password</button></div>
+            </div>
+
+            <div id="pwVaultList" style="margin-top:14px"></div>
+
+            <details class="fb-setup">
+              <summary>⚙ Firebase Cloud Sync Setup (Firestore + Auth)</summary>
+              <p style="font-size:0.8rem;color:var(--text-muted);margin:8px 0">
+                Paste your Firebase Web App config JSON below (or set it in <code>firebase-config.js</code>) to sync saved passwords privately per signed-in user in Firestore.
+              </p>
+              <textarea id="fbCfgIn" class="mono" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+              <div class="row" style="margin-top:8px">
+                <button class="btn btn-primary btn-sm" id="fbCfgSave">Save &amp; Connect Firebase</button>
+                <button class="btn btn-sm" id="fbCfgClear">Disconnect / Reset</button>
+              </div>
+            </details>
           </div>`;
+
         const len = $('#pwLen', root);
         const lenVal = $('#pwLenVal', root);
         const out = $('#pwOut', root);
+        const sBar = $('#pwStrengthBar', root);
+        const sLbl = $('#pwStrengthLbl', root);
+
+        const updateStrength = (pw) => {
+          let score = 0;
+          if (pw.length >= 10) score++;
+          if (pw.length >= 16) score++;
+          if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+          if (/\d/.test(pw)) score++;
+          if (/[^A-Za-z0-9]/.test(pw)) score++;
+          const pct = Math.min(100, score * 20);
+          const color = score <= 2 ? 'var(--danger)' : score === 3 ? 'var(--warning)' : 'var(--success)';
+          const label = score <= 2 ? 'Weak' : score === 3 ? 'Fair' : score === 4 ? 'Strong' : 'Very Strong';
+          sBar.style.width = `${pct}%`;
+          sBar.style.background = color;
+          sLbl.textContent = `Strength: ${label}`;
+        };
+
         const gen = () => {
           lenVal.textContent = len.value;
           let chars = '';
@@ -440,12 +493,175 @@
           if (!chars) return (out.textContent = 'Select at least one character set.');
           const arr = new Uint32Array(Number(len.value));
           crypto.getRandomValues(arr);
-          out.textContent = [...arr].map((n) => chars[n % chars.length]).join('');
+          const pw = [...arr].map((n) => chars[n % chars.length]).join('');
+          out.textContent = pw;
+          updateStrength(pw);
         };
         len.oninput = gen;
         $('#pwGen', root).onclick = gen;
         $('#pwCopy', root).onclick = () => copyText(out.textContent);
         gen();
+
+        // --- Vault & Firebase Logic ---
+        let fbAuth = null;
+        let fbDb = null;
+        let currentUser = null;
+
+        const getConfig = () => {
+          try {
+            const saved = JSON.parse(localStorage.getItem(LOCAL_FB_CFG) || 'null');
+            if (saved && saved.apiKey && saved.projectId) return saved;
+          } catch {}
+          if (window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey && window.FIREBASE_CONFIG.projectId) {
+            return window.FIREBASE_CONFIG;
+          }
+          return null;
+        };
+
+        const loadScriptOnce = (src) => new Promise((res, rej) => {
+          if (document.querySelector(`script[src="${src}"]`)) return res();
+          const s = document.createElement('script');
+          s.src = src; s.onload = res; s.onerror = () => rej(new Error(`Failed to load ${src}`));
+          document.head.appendChild(s);
+        });
+
+        const renderItems = (items) => {
+          const list = $('#pwVaultList', root);
+          if (!items.length) {
+            list.innerHTML = `<p style="color:var(--text-muted);font-size:0.84rem;margin:0">No saved passwords yet.</p>`;
+            return;
+          }
+          list.innerHTML = items.map((it) => `
+            <div class="vault-item">
+              <div class="vault-meta">
+                <strong>${esc(it.label)}</strong>
+                <small>${esc(it.username || 'No username')}</small>
+              </div>
+              <div class="row">
+                <code class="mono" data-pw="${esc(it.password)}" data-shown="0">••••••••••••</code>
+                <button class="btn btn-sm" data-toggle>Show</button>
+                <button class="btn btn-sm" data-cp="${esc(it.password)}">Copy</button>
+                <button class="btn btn-sm" data-del="${esc(it.id)}">✕</button>
+              </div>
+            </div>`).join('');
+
+          list.querySelectorAll('[data-toggle]').forEach((b) => {
+            b.onclick = () => {
+              const code = b.previousElementSibling;
+              const shown = code.dataset.shown === '1';
+              code.textContent = shown ? '••••••••••••' : code.dataset.pw;
+              code.dataset.shown = shown ? '0' : '1';
+              b.textContent = shown ? 'Show' : 'Hide';
+            };
+          });
+          list.querySelectorAll('[data-cp]').forEach((b) => { b.onclick = () => copyText(b.dataset.cp); });
+          list.querySelectorAll('[data-del]').forEach((b) => {
+            b.onclick = async () => {
+              const id = b.dataset.del;
+              if (fbDb && currentUser) {
+                await fbDb.collection('users').doc(currentUser.uid).collection('passwords').doc(id).delete();
+                toast('Deleted from Firebase');
+              } else {
+                const cur = JSON.parse(localStorage.getItem(LOCAL_VAULT) || '[]').filter((x) => x.id !== id);
+                localStorage.setItem(LOCAL_VAULT, JSON.stringify(cur));
+                renderItems(cur);
+              }
+            };
+          });
+        };
+
+        const loadLocal = () => renderItems(JSON.parse(localStorage.getItem(LOCAL_VAULT) || '[]'));
+
+        const initFirebase = async () => {
+          const cfg = getConfig();
+          const authBox = $('#fbAuthControls', root);
+          const modeLbl = $('#vaultModeLbl', root);
+          if (cfg) $('#fbCfgIn', root).value = JSON.stringify(cfg, null, 2);
+
+          if (!cfg) {
+            authBox.innerHTML = '';
+            modeLbl.textContent = 'Local Browser Vault (Connect Firebase below for cloud sync)';
+            loadLocal();
+            return;
+          }
+
+          try {
+            modeLbl.textContent = 'Connecting to Firebase...';
+            await loadScriptOnce('https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js');
+            await loadScriptOnce('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js');
+            await loadScriptOnce('https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js');
+
+            if (!window.firebase.apps.length) window.firebase.initializeApp(cfg);
+            fbAuth = window.firebase.auth();
+            fbDb = window.firebase.firestore();
+
+            fbAuth.onAuthStateChanged((user) => {
+              currentUser = user;
+              if (!user) {
+                modeLbl.textContent = 'Firebase connected — Sign in to sync your passwords';
+                authBox.innerHTML = `<button class="btn btn-primary btn-sm" id="fbGoogleBtn">Sign in with Google</button>`;
+                $('#fbGoogleBtn', root).onclick = () => {
+                  const provider = new window.firebase.auth.GoogleAuthProvider();
+                  fbAuth.signInWithPopup(provider).catch((e) => toast(e.message));
+                };
+                loadLocal();
+              } else {
+                modeLbl.textContent = `Synced to Firebase (${user.email || user.uid})`;
+                authBox.innerHTML = `<button class="btn btn-sm" id="fbSignOutBtn">Sign Out</button>`;
+                $('#fbSignOutBtn', root).onclick = () => fbAuth.signOut();
+                fbDb.collection('users').doc(user.uid).collection('passwords')
+                  .orderBy('createdAt', 'desc')
+                  .onSnapshot((snap) => {
+                    renderItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+                  }, (err) => toast(err.message));
+              }
+            });
+          } catch (e) {
+            modeLbl.textContent = `Firebase error: ${e.message}`;
+            loadLocal();
+          }
+        };
+
+        $('#pwSave', root).onclick = async () => {
+          const label = $('#pwLabel', root).value.trim();
+          const username = $('#pwUser', root).value.trim();
+          const password = out.textContent.trim();
+          if (!label || !password) return toast('Enter a site/label first');
+
+          if (fbDb && currentUser) {
+            await fbDb.collection('users').doc(currentUser.uid).collection('passwords').add({
+              label, username, password, createdAt: Date.now()
+            });
+            toast('Saved to Firebase Vault');
+          } else {
+            const cur = JSON.parse(localStorage.getItem(LOCAL_VAULT) || '[]');
+            cur.unshift({ id: String(Date.now()), label, username, password });
+            localStorage.setItem(LOCAL_VAULT, JSON.stringify(cur));
+            renderItems(cur);
+            toast('Saved to Local Vault');
+          }
+          $('#pwLabel', root).value = '';
+          $('#pwUser', root).value = '';
+        };
+
+        $('#fbCfgSave', root).onclick = () => {
+          try {
+            const parsed = JSON.parse($('#fbCfgIn', root).value);
+            if (!parsed.apiKey || !parsed.projectId) throw new Error('Missing apiKey or projectId');
+            localStorage.setItem(LOCAL_FB_CFG, JSON.stringify(parsed));
+            toast('Firebase config saved!');
+            initFirebase();
+          } catch (e) { toast('Invalid JSON: ' + e.message); }
+        };
+
+        $('#fbCfgClear', root).onclick = () => {
+          localStorage.removeItem(LOCAL_FB_CFG);
+          $('#fbCfgIn', root).value = '';
+          toast('Cleared saved Firebase config');
+          initFirebase();
+        };
+
+        initFirebase();
       }
     },
     {
@@ -1035,7 +1251,7 @@
 
   function cardHtml(t) {
     return `
-      <button class="tool-card" data-id="${t.id}">
+      <button class="tool-card" data-id="${t.id}" data-cat="${esc(t.category)}">
         <div class="tool-card-top">
           <span class="tool-icon-badge">${t.icon}</span>
           <span class="tool-card-tag">${esc(t.category)}</span>
@@ -1192,10 +1408,19 @@
   $('#cmdInput').addEventListener('input', (e) => renderCmdResults(e.target.value));
 
   const searchInp = $('#toolSearch');
-  searchInp.addEventListener('input', (e) => {
-    searchQuery = e.target.value;
+  const heroSearch = $('#heroSearch');
+  const syncSearch = (val) => {
+    searchQuery = val;
+    if (searchInp.value !== val) searchInp.value = val;
+    if (heroSearch && heroSearch.value !== val) heroSearch.value = val;
     renderSidebar();
     if (!activeToolId) renderHomeGrid();
+  };
+  searchInp.addEventListener('input', (e) => syncSearch(e.target.value));
+  if (heroSearch) heroSearch.addEventListener('input', (e) => syncSearch(e.target.value));
+
+  document.querySelectorAll('.quick-chip[data-jump]').forEach((b) => {
+    b.onclick = () => openTool(b.dataset.jump);
   });
 
   document.addEventListener('keydown', (e) => {

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
@@ -70,12 +70,25 @@
           <div class="hero-content">
             <span class="hero-eyebrow">⚡ Zero-Backend • Privacy-First</span>
             <h2>Every everyday tool &amp; retro game, in one fast tab.</h2>
-            <p>PDF conversion, QR &amp; OCR, developer formatters, CSS generators, and browser games—running locally with zero uploads or tracking.</p>
+            <p>PDF conversion, QR &amp; OCR, Translator, Firebase Password Vault, developer formatters, and browser games.</p>
+            <div class="hero-search-row">
+              <div class="hero-search-wrap">
+                <span class="search-icon">⌕</span>
+                <input id="heroSearch" type="search" placeholder="Search 52 tools (e.g. pdf, qr, translate, password, mario)…" autocomplete="off" />
+              </div>
+              <div class="quick-chips">
+                <button class="quick-chip" data-jump="pdf-to-word">📄 PDF to Word</button>
+                <button class="quick-chip" data-jump="qr-generator">📱 QR Code</button>
+                <button class="quick-chip" data-jump="translator">🌐 Translator</button>
+                <button class="quick-chip" data-jump="password-gen">🔑 Password Vault</button>
+                <button class="quick-chip" data-jump="retro-emulator">🕹️ Emulator</button>
+              </div>
+            </div>
           </div>
           <div class="hero-stats">
             <div class="hero-stat"><strong>52</strong><span>Tools &amp; Games</span></div>
-            <div class="hero-stat"><strong>0</strong><span>Server Uploads</span></div>
-            <div class="hero-stat"><strong>100%</strong><span>Free &amp; Local</span></div>
+            <div class="hero-stat"><strong>0</strong><span>Ads &amp; Bloat</span></div>
+            <div class="hero-stat"><strong>100%</strong><span>Browser-First</span></div>
           </div>
         </section>
 
@@ -111,9 +124,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="tools-extra.js?v=3"></script>
-  <script src="tools-more.js?v=3"></script>
-  <script src="tools-games.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="firebase-config.js?v=4"></script>
+  <script src="tools-extra.js?v=4"></script>
+  <script src="tools-more.js?v=4"></script>
+  <script src="tools-games.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

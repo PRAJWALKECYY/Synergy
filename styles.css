@@ -791,3 +791,126 @@ mark.rx-hit { background: rgba(245, 158, 11, 0.35); color: var(--text); border-r
   .hero-banner { padding: 18px; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
+
+/* Hero Search & Quick Chips */
+.hero-search-row {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-search-wrap {
+  position: relative;
+  max-width: 520px;
+}
+
+.hero-search-wrap .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  color: var(--text-muted);
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+.hero-search-wrap input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text);
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.hero-search-wrap input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.quick-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quick-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.quick-chip:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Category Accent Colors */
+.tool-card { --cat: #6366f1; --cat-bg: rgba(99, 102, 241, 0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.03); }
+.tool-card[data-cat="PDF & Documents"] { --cat: #f43f5e; --cat-bg: rgba(244, 63, 94, 0.14); }
+.tool-card[data-cat="QR, OCR & Media"] { --cat: #06b6d4; --cat-bg: rgba(6, 182, 212, 0.14); }
+.tool-card[data-cat="Text & Writing"] { --cat: #f59e0b; --cat-bg: rgba(245, 158, 11, 0.14); }
+.tool-card[data-cat="Developer & Data"] { --cat: #6366f1; --cat-bg: rgba(99, 102, 241, 0.14); }
+.tool-card[data-cat="Security & Encoding"] { --cat: #10b981; --cat-bg: rgba(16, 185, 129, 0.14); }
+.tool-card[data-cat="Time & Converters"] { --cat: #3b82f6; --cat-bg: rgba(59, 130, 246, 0.14); }
+.tool-card[data-cat="Design & Everyday"] { --cat: #ec4899; --cat-bg: rgba(236, 72, 153, 0.14); }
+.tool-card[data-cat="Games & Emulator"] { --cat: #a855f7; --cat-bg: rgba(168, 85, 247, 0.14); }
+
+.tool-card:hover { border-color: var(--cat); }
+.tool-card .tool-icon-badge {
+  background: var(--cat-bg);
+  border-color: transparent;
+}
+.tool-card .tool-card-tag {
+  color: var(--cat);
+  border-color: transparent;
+  background: var(--cat-bg);
+}
+
+/* Password Vault & Strength */
+.strength-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--bg-input);
+  overflow: hidden;
+  margin-top: 8px;
+}
+.strength-fill {
+  height: 100%;
+  transition: width 0.2s, background 0.2s;
+}
+.vault-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.vault-meta { display: flex; flex-direction: column; gap: 2px; min-width: 140px; }
+.vault-meta strong { font-size: 0.88rem; }
+.vault-meta small { color: var(--text-muted); font-size: 0.76rem; }
+details.fb-setup {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--bg-input);
+}
+details.fb-setup summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-hover);
+}
