@@ -29,7 +29,6 @@
   }
 
   window.MORE_TOOLS = [
-    // --- Documents & Productivity (5) ---
     {
       id: 'invoice-gen', name: 'Invoice PDF Generator', icon: '🧾', category: 'PDF & Documents',
       keywords: 'invoice bill pdf print receipt business',
@@ -115,27 +114,6 @@
       }
     },
     {
-      id: 'markdown-pdf', name: 'Text / Markdown to PDF', icon: '📑', category: 'PDF & Documents',
-      keywords: 'markdown text to pdf print',
-      desc: 'Format plain text or Markdown and save cleanly as a PDF.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <textarea id="mpIn" rows="10"># Document Title\n\nWrite your notes or report here and click **Print / Save PDF**.</textarea>
-            <div class="row" style="margin-top:12px">
-              <button class="btn btn-primary btn-sm" id="mpBtn">Print / Save as PDF</button>
-            </div>
-          </div>`;
-        $('#mpBtn', root).onclick = () => {
-          const txt = esc($('#mpIn', root).value).replace(/^# (.*)$/gm, '<h1>$1</h1>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-          const w = window.open('', '_blank');
-          w.document.write(`<html><body style="font-family:sans-serif;max-width:760px;margin:32px auto;line-height:1.6">${txt}</body></html>`);
-          w.document.close();
-          w.print();
-        };
-      }
-    },
-    {
       id: 'todo-kanban', name: 'Local To-Do Checklist', icon: '✅', category: 'Design & Everyday',
       keywords: 'todo tasks checklist localstorage productivity',
       desc: 'Quick task list saved automatically in your browser.',
@@ -187,30 +165,6 @@
         const id = setInterval(() => { if (!document.body.contains(root)) clearInterval(id); else draw(); }, 1000);
       }
     },
-
-    // --- Text & Writing (2) ---
-    {
-      id: 'lorem-ipsum', name: 'Lorem Ipsum Generator', icon: '📜', category: 'Text & Writing',
-      keywords: 'lorem ipsum placeholder dummy text generator',
-      desc: 'Generate placeholder paragraphs for designs and mockups.',
-      render: (root) => {
-        const bank = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.';
-        root.innerHTML = `
-          <div class="panel">
-            <div class="row" style="margin-bottom:12px">
-              <label>Paragraphs: <input id="liN" type="number" value="3" min="1" max="20" style="width:80px" /></label>
-              <button class="btn btn-primary btn-sm" id="liGen">Generate</button>
-            </div>
-            <div id="liOut" class="output-box"></div>
-          </div>`;
-        const gen = () => {
-          const n = Math.min(20, Math.max(1, parseInt($('#liN', root).value, 10) || 1));
-          $('#liOut', root).textContent = Array.from({ length: n }, () => bank).join('\n\n');
-        };
-        $('#liGen', root).onclick = gen;
-        gen();
-      }
-    },
     {
       id: 'find-replace', name: 'Bulk Find & Replace', icon: '🔎', category: 'Text & Writing',
       keywords: 'find replace bulk text regex',
@@ -233,8 +187,6 @@
         };
       }
     },
-
-    // --- Developer & Security (9) ---
     {
       id: 'json-csv', name: 'JSON ↔ CSV Converter', icon: '🔁', category: 'Developer & Data',
       keywords: 'json csv convert table',
@@ -292,62 +244,6 @@
       }
     },
     {
-      id: 'sql-formatter', name: 'SQL Query Formatter', icon: '🗄️', category: 'Developer & Data',
-      keywords: 'sql format prettify query',
-      desc: 'Format messy SQL queries with clean line breaks and uppercase keywords.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <textarea id="sqIn" class="mono" rows="5">select id, name, email from users where active = 1 and role = 'admin' order by created_at desc limit 10;</textarea>
-            <div id="sqOut" class="output-box" style="margin-top:10px"></div>
-          </div>`;
-        const upd = () => {
-          let s = $('#sqIn', root).value.replace(/\s+/g, ' ').trim();
-          ['SELECT', 'FROM', 'WHERE', 'INNER JOIN', 'LEFT JOIN', 'GROUP BY', 'ORDER BY', 'LIMIT', 'AND', 'OR'].forEach((kw) => {
-            s = s.replace(new RegExp(`\\b${kw}\\b`, 'gi'), `\n${kw}`);
-          });
-          $('#sqOut', root).textContent = s.trim();
-        };
-        $('#sqIn', root).oninput = upd;
-        upd();
-      }
-    },
-    {
-      id: 'html-entity', name: 'HTML Entity Encoder / Decoder', icon: '&;', category: 'Developer & Data',
-      keywords: 'html entity encode decode escape',
-      desc: 'Escape or unescape HTML special characters safely.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <textarea id="heIn" class="mono" rows="4"><div class="card">Hello & "Welcome"</div></textarea>
-            <div class="row" style="margin:10px 0">
-              <button class="btn btn-primary btn-sm" id="heEnc">Encode</button>
-              <button class="btn btn-sm" id="heDec">Decode</button>
-            </div>
-            <div id="heOut" class="output-box"></div>
-          </div>`;
-        $('#heEnc', root).onclick = () => { $('#heOut', root).textContent = esc($('#heIn', root).value); };
-        $('#heDec', root).onclick = () => { const t = document.createElement('textarea'); t.innerHTML = $('#heIn', root).value; $('#heOut', root).textContent = t.value; };
-      }
-    },
-    {
-      id: 'css-minifier', name: 'CSS Minifier', icon: '🎨', category: 'Developer & Data',
-      keywords: 'css minify compress stylesheet',
-      desc: 'Strip comments and whitespace from CSS to reduce file size.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <textarea id="cmIn" class="mono" rows="6">/* Main card */\n.card {\n  padding: 16px;\n  color: #fff;\n}</textarea>
-            <div id="cmOut" class="output-box" style="margin-top:10px"></div>
-          </div>`;
-        const upd = () => {
-          $('#cmOut', root).textContent = $('#cmIn', root).value.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,])\s*/g, '$1').replace(/;}/g, '}').trim();
-        };
-        $('#cmIn', root).oninput = upd;
-        upd();
-      }
-    },
-    {
       id: 'cron-explainer', name: 'Cron Expression Explainer', icon: '🕒', category: 'Developer & Data',
       keywords: 'cron schedule expression parser',
       desc: 'Decode 5-field cron schedules into readable fields.',
@@ -357,39 +253,13 @@
             <input id="crIn" type="text" class="mono" value="*/15 9-17 * * 1-5" />
             <div id="crOut" class="output-box" style="margin-top:12px"></div>
           </div>`;
+        const exp = (v, unit) => v === '*' ? `Every ${unit}` : v.startsWith('*/') ? `Every ${v.slice(2)} ${unit}(s)` : v;
         const upd = () => {
           const p = $('#crIn', root).value.trim().split(/\s+/);
           if (p.length !== 5) return ($('#crOut', root).textContent = 'Enter a standard 5-field cron (min hour dom mon dow).');
-          $('#crOut', root).textContent = `Minute: ${p[0]}\nHour: ${p[1]}\nDay of Month: ${p[2]}\nMonth: ${p[3]}\nDay of Week: ${p[4]}`;
+          $('#crOut', root).textContent = `Minute:       ${exp(p[0], 'minute')}\nHour:         ${exp(p[1], 'hour')}\nDay of Month: ${exp(p[2], 'day')}\nMonth:        ${exp(p[3], 'month')}\nDay of Week:  ${exp(p[4], 'weekday')}`;
         };
         $('#crIn', root).oninput = upd;
-        upd();
-      }
-    },
-    {
-      id: 'chmod-calc', name: 'Linux chmod Calculator', icon: '🐧', category: 'Developer & Data',
-      keywords: 'chmod linux permissions 755 644 rwx',
-      desc: 'Convert rwx permission checkboxes into octal chmod numbers.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <div class="grid-3">
-              ${['Owner', 'Group', 'Public'].map((g, gi) => `
-                <div><strong>${g}</strong><br>
-                  <label><input type="checkbox" data-g="${gi}" data-v="4" checked /> Read (4)</label><br>
-                  <label><input type="checkbox" data-g="${gi}" data-v="2" ${gi === 0 ? 'checked' : ''} /> Write (2)</label><br>
-                  <label><input type="checkbox" data-g="${gi}" data-v="1" checked /> Execute (1)</label>
-                </div>`).join('')}
-            </div>
-            <div id="chOut" class="output-box" style="margin-top:14px"></div>
-          </div>`;
-        const upd = () => {
-          const vals = [0, 0, 0];
-          root.querySelectorAll('[data-g]').forEach((c) => { if (c.checked) vals[c.dataset.g] += Number(c.dataset.v); });
-          const sym = vals.map((v) => `${v & 4 ? 'r' : '-'}${v & 2 ? 'w' : '-'}${v & 1 ? 'x' : '-'}`).join('');
-          $('#chOut', root).textContent = `Octal: ${vals.join('')} | Symbolic: ${sym}\nCommand: chmod ${vals.join('')} filename`;
-        };
-        root.querySelectorAll('[data-g]').forEach((c) => c.onchange = upd);
         upd();
       }
     },
@@ -423,33 +293,6 @@
       }
     },
     {
-      id: 'jwt-gen', name: 'JWT (HS256) Signer', icon: '🪪', category: 'Security & Encoding',
-      keywords: 'jwt sign hmac hs256 token generator',
-      desc: 'Sign a custom JWT payload with HMAC-SHA256 using WebCrypto.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <label class="field-label">Payload (JSON)</label>
-            <textarea id="jgPay" class="mono" rows="3">{"sub":"123456","name":"Alice"}</textarea>
-            <label class="field-label" style="margin-top:8px">Secret</label>
-            <input id="jgSec" type="text" class="mono" value="my-secret-key" />
-            <button class="btn btn-primary btn-sm" id="jgSign" style="margin-top:10px">Sign JWT</button>
-            <div id="jgOut" class="output-box" style="margin-top:10px"></div>
-          </div>`;
-        const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-        $('#jgSign', root).onclick = async () => {
-          const enc = new TextEncoder();
-          const hdr = b64u(enc.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
-          const pay = b64u(enc.encode($('#jgPay', root).value));
-          const key = await crypto.subtle.importKey('raw', enc.encode($('#jgSec', root).value), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-          const sig = await crypto.subtle.sign('HMAC', key, enc.encode(`${hdr}.${pay}`));
-          $('#jgOut', root).textContent = `${hdr}.${pay}.${b64u(sig)}`;
-        };
-      }
-    },
-
-    // --- Design, CSS & SVG (8) ---
-    {
       id: 'favicon-gen', name: 'Emoji / Text Favicon Generator', icon: '⭐', category: 'Design & Everyday',
       keywords: 'favicon icon png emoji generator',
       desc: 'Turn any emoji or 1–2 letters into a downloadable 64×64 PNG favicon.',
@@ -477,101 +320,6 @@
         $('#fvBg', root).oninput = draw;
         $('#fvDl', root).onclick = () => c.toBlob((b) => b && dlBlob(b, 'favicon.png'));
         draw();
-      }
-    },
-    {
-      id: 'box-shadow', name: 'CSS Box-Shadow Studio', icon: '⬛', category: 'Design & Everyday',
-      keywords: 'css box shadow generator ui',
-      desc: 'Tweak offset and blur to generate CSS box-shadow rules.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <div class="grid-3">
-              <div><label class="field-label">X Offset</label><input id="bsX" type="range" min="-40" max="40" value="0" /></div>
-              <div><label class="field-label">Y Offset</label><input id="bsY" type="range" min="-40" max="40" value="12" /></div>
-              <div><label class="field-label">Blur</label><input id="bsB" type="range" min="0" max="80" value="28" /></div>
-            </div>
-            <div id="bsBox" style="width:140px;height:90px;margin:28px auto;background:var(--accent);border-radius:10px"></div>
-            <div id="bsOut" class="output-box"></div>
-          </div>`;
-        const upd = () => {
-          const val = `${$('#bsX', root).value}px ${$('#bsY', root).value}px ${$('#bsB', root).value}px rgba(0, 0, 0, 0.35)`;
-          $('#bsBox', root).style.boxShadow = val;
-          $('#bsOut', root).textContent = `box-shadow: ${val};`;
-        };
-        ['#bsX', '#bsY', '#bsB'].forEach((s) => $(s, root).oninput = upd);
-        upd();
-      }
-    },
-    {
-      id: 'border-radius', name: 'CSS Border-Radius Visualizer', icon: '⬜', category: 'Design & Everyday',
-      keywords: 'css border radius corners generator',
-      desc: 'Adjust 4 corner radii visually and copy the CSS rule.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <div class="grid-2">
-              <input id="br1" type="range" min="0" max="60" value="16" />
-              <input id="br2" type="range" min="0" max="60" value="16" />
-              <input id="br3" type="range" min="0" max="60" value="16" />
-              <input id="br4" type="range" min="0" max="60" value="16" />
-            </div>
-            <div id="brBox" style="width:140px;height:90px;margin:24px auto;background:var(--accent)"></div>
-            <div id="brOut" class="output-box"></div>
-          </div>`;
-        const upd = () => {
-          const val = `${$('#br1', root).value}px ${$('#br2', root).value}px ${$('#br3', root).value}px ${$('#br4', root).value}px`;
-          $('#brBox', root).style.borderRadius = val;
-          $('#brOut', root).textContent = `border-radius: ${val};`;
-        };
-        ['#br1', '#br2', '#br3', '#br4'].forEach((s) => $(s, root).oninput = upd);
-        upd();
-      }
-    },
-    {
-      id: 'glassmorphism', name: 'CSS Glassmorphism Generator', icon: '🪟', category: 'Design & Everyday',
-      keywords: 'css glassmorphism backdrop blur card',
-      desc: 'Generate frosted-glass CSS with backdrop-filter blur and transparency.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <div class="grid-2">
-              <div><label class="field-label">Blur (px)</label><input id="glB" type="range" min="0" max="30" value="12" /></div>
-              <div><label class="field-label">Opacity</label><input id="glO" type="range" min="0.05" max="0.8" step="0.05" value="0.2" /></div>
-            </div>
-            <div style="margin:16px 0;padding:28px;border-radius:10px;background:linear-gradient(135deg,#58a6ff,#a371f7)">
-              <div id="glCard" style="padding:20px;border-radius:12px;border:1px solid rgba(255,255,255,0.25);color:#fff">Glass Card Preview</div>
-            </div>
-            <div id="glOut" class="output-box"></div>
-          </div>`;
-        const upd = () => {
-          const b = $('#glB', root).value, o = $('#glO', root).value;
-          const card = $('#glCard', root);
-          card.style.background = `rgba(255, 255, 255, ${o})`;
-          card.style.backdropFilter = `blur(${b}px)`;
-          $('#glOut', root).textContent = `background: rgba(255, 255, 255, ${o});\nbackdrop-filter: blur(${b}px);\nborder: 1px solid rgba(255, 255, 255, 0.25);`;
-        };
-        $('#glB', root).oninput = upd;
-        $('#glO', root).oninput = upd;
-        upd();
-      }
-    },
-    {
-      id: 'svg-data-uri', name: 'SVG to CSS Data URI', icon: '✒️', category: 'Design & Everyday',
-      keywords: 'svg data uri css background',
-      desc: 'Encode inline SVG markup into a CSS background-image Data URI.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <textarea id="svIn" class="mono" rows="4"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#58a6ff"/></svg></textarea>
-            <div id="svOut" class="output-box" style="margin-top:10px"></div>
-          </div>`;
-        const upd = () => {
-          const enc = encodeURIComponent($('#svIn', root).value.trim()).replace(/'/g, '%27').replace(/"/g, '%22');
-          $('#svOut', root).textContent = `background-image: url("data:image/svg+xml,${enc}");`;
-        };
-        $('#svIn', root).oninput = upd;
-        upd();
       }
     },
     {
@@ -618,35 +366,6 @@
         upd();
       }
     },
-    {
-      id: 'palette-gen', name: 'Color Shades & Complementary', icon: '🌈', category: 'Design & Everyday',
-      keywords: 'color palette shades complementary hex',
-      desc: 'Generate a complementary color and lighter/darker variants from any HEX.',
-      render: (root) => {
-        root.innerHTML = `
-          <div class="panel">
-            <input id="pgCol" type="color" value="#58a6ff" style="width:80px;height:40px" />
-            <div id="pgSwatches" class="stat-grid" style="margin-top:14px"></div>
-          </div>`;
-        const upd = () => {
-          const hex = $('#pgCol', root).value.slice(1);
-          const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
-          const toH = (x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0');
-          const mk = (rr, gg, bb) => `#${toH(rr)}${toH(gg)}${toH(bb)}`;
-          const list = [
-            ['Lighter', mk(r + 50, g + 50, b + 50)],
-            ['Base', `#${hex}`],
-            ['Darker', mk(r - 50, g - 50, b - 50)],
-            ['Complement', mk(255 - r, 255 - g, 255 - b)]
-          ];
-          $('#pgSwatches', root).innerHTML = list.map(([l, c]) => `<div class="stat-box" style="background:${c};color:#fff;text-shadow:0 1px 3px #000"><div>${l}</div><div class="mono">${c}</div></div>`).join('');
-        };
-        $('#pgCol', root).oninput = upd;
-        upd();
-      }
-    },
-
-    // --- QR & Barcode (2) ---
     {
       id: 'qr-scanner', name: 'QR Code Image Reader', icon: '📷', category: 'QR, OCR & Media',
       keywords: 'qr code scanner reader decode image',

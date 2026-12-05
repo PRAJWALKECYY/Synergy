@@ -213,6 +213,7 @@
         };
         window.addEventListener('keydown', (e) => {
           if (!document.body.contains(c)) return;
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
           if (e.key === 'ArrowUp' && dir.y !== 1) dir = { x: 0, y: -1 };
           if (e.key === 'ArrowDown' && dir.y !== -1) dir = { x: 0, y: 1 };
           if (e.key === 'ArrowLeft' && dir.x !== 1) dir = { x: -1, y: 0 };
@@ -265,6 +266,7 @@
         };
         window.addEventListener('keydown', (e) => {
           if (!document.body.contains(c)) return;
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
           if (e.key === 'ArrowLeft' && !collide(cur.m, cur.x - 1, cur.y)) cur.x--;
           if (e.key === 'ArrowRight' && !collide(cur.m, cur.x + 1, cur.y)) cur.x++;
           if (e.key === 'ArrowDown' && !collide(cur.m, cur.x, cur.y + 1)) cur.y++;
@@ -329,6 +331,7 @@
         const init = () => { g = Array(16).fill(0); score = 0; addTile(); addTile(); draw(); };
         window.addEventListener('keydown', (e) => {
           if (!document.body.contains($('#g2Grid', root))) return;
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
           if (e.key === 'ArrowLeft') move(0);
           else if (e.key === 'ArrowRight') move(1);
           else if (e.key === 'ArrowUp') move(2);

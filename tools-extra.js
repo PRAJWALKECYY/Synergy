@@ -24,7 +24,7 @@
     pdfWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
     docx: 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.min.js',
     xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
-    qrcode: 'https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js',
+    qrcode: 'https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js',
     jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
     tesseract: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
   };
@@ -424,17 +424,94 @@
         mode.onchange = () => {
           $('#qrTextWrap', root).classList.toggle('hidden', mode.value !== 'text');
           $('#qrWifiWrap', root).classList.toggle('hidden', mode.value !== 'wifi');
+          renderQr();
         };
         const renderQr = async () => {
-          await loadScript(CDN.qrcode);
-          const payload = mode.value === 'wifi'
-            ? `WIFI:T:WPA;S:${$('#qrSsid', root).value};P:${$('#qrPass', root).value};;`
-            : ($('#qrVal', root).value || ' ');
-          await window.QRCode.toCanvas(canvas, payload, { width: 220, margin: 2 });
+          try {
+            await loadScript(CDN.qrcode);
+            const payload = mode.value === 'wifi'
+              ? `WIFI:T:WPA;S:${$('#qrSsid', root).value};P:${$('#qrPass', root).value};;`
+              : ($('#qrVal', root).value || 'https://example.com');
+            new window.QRious({ element: canvas, value: payload, size: 220, level: 'M' });
+          } catch (e) {
+            canvas.parentElement.innerHTML = `<span class="status-err">QR Error: ${e.message}</span>`;
+          }
         };
+        $('#qrVal', root).oninput = renderQr;
+        $('#qrSsid', root).oninput = renderQr;
+        $('#qrPass', root).oninput = renderQr;
         $('#qrGen', root).onclick = renderQr;
         $('#qrDl', root).onclick = () => canvas.toBlob((b) => b && downloadBlob(b, 'qrcode.png'));
         renderQr();
+      }
+    },
+    {
+      id: 'translator',
+      name: 'Language Translator',
+      icon: '🌐',
+      category: 'Text & Writing',
+      keywords: 'translate translator language english spanish french hindi nepali japanese chinese',
+      desc: 'Translate text between 25+ languages instantly using the MyMemory translation API.',
+      render: (root) => {
+        const LANGS = [
+          ['en','English'],['es','Spanish'],['fr','French'],['de','German'],['it','Italian'],
+          ['pt','Portuguese'],['ru','Russian'],['hi','Hindi'],['ne','Nepali'],['ja','Japanese'],
+          ['ko','Korean'],['zh-CN','Chinese (Simplified)'],['ar','Arabic'],['tr','Turkish'],
+          ['nl','Dutch'],['pl','Polish'],['vi','Vietnamese'],['th','Thai'],['id','Indonesian'],
+          ['bn','Bengali'],['ur','Urdu'],['ta','Tamil'],['uk','Ukrainian'],['sv','Swedish']
+        ];
+        const opts = (sel) => LANGS.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${n}</option>`).join('');
+        root.innerHTML = `
+          <div class="panel">
+            <div class="grid-2" style="margin-bottom:12px">
+              <div><label class="field-label">From</label><select id="trFrom">${opts('en')}</select></div>
+              <div><label class="field-label">To</label><select id="trTo">${opts('es')}</select></div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">Source Text</label>
+                <textarea id="trIn" rows="6" placeholder="Type text to translate...">Hello, how are you today?</textarea>
+              </div>
+              <div>
+                <label class="field-label">Translation</label>
+                <textarea id="trOut" rows="6" readonly placeholder="Translation appears here..."></textarea>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn btn-primary btn-sm" id="trGo">Translate</button>
+              <button class="btn btn-sm" id="trSwap">⇄ Swap Languages</button>
+              <button class="btn btn-sm" id="trCopy">Copy Translation</button>
+              <span id="trSt" style="color:var(--text-muted);font-size:0.82rem"></span>
+            </div>
+          </div>`;
+        const run = async () => {
+          const text = $('#trIn', root).value.trim();
+          const from = $('#trFrom', root).value;
+          const to = $('#trTo', root).value;
+          if (!text) return;
+          if (from === to) { $('#trOut', root).value = text; return; }
+          $('#trSt', root).textContent = 'Translating...';
+          try {
+            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(from + '|' + to)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data.responseStatus !== 200) throw new Error(data.responseDetails || 'Translation failed');
+            $('#trOut', root).value = data.responseData.translatedText;
+            $('#trSt', root).textContent = 'Done';
+          } catch (e) {
+            $('#trSt', root).textContent = `Error: ${e.message}`;
+          }
+        };
+        $('#trGo', root).onclick = run;
+        $('#trSwap', root).onclick = () => {
+          const a = $('#trFrom', root).value, b = $('#trTo', root).value;
+          $('#trFrom', root).value = b; $('#trTo', root).value = a;
+          const out = $('#trOut', root).value;
+          if (out) $('#trIn', root).value = out;
+          run();
+        };
+        $('#trCopy', root).onclick = () => navigator.clipboard?.writeText($('#trOut', root).value);
+        run();
       }
     },
     {
