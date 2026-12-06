@@ -465,72 +465,162 @@
       }
     },
     {
-      id: 'translator',
-      name: 'Language Translator',
-      icon: '🌐',
-      category: 'Text & Writing',
-      keywords: 'translate translator language english spanish french hindi nepali japanese chinese',
-      desc: 'Translate text between 25+ languages instantly using the MyMemory translation API.',
+      id: 'exif-strip',
+      name: 'EXIF Metadata Stripper',
+      icon: '🛡️',
+      category: 'QR, OCR & Media',
+      keywords: 'exif metadata strip privacy gps camera photo clean',
+      desc: 'Remove hidden GPS, camera model, and EXIF metadata from photos locally.',
       render: (root) => {
-        const LANGS = [
-          ['en','English'],['es','Spanish'],['fr','French'],['de','German'],['it','Italian'],
-          ['pt','Portuguese'],['ru','Russian'],['hi','Hindi'],['ne','Nepali'],['ja','Japanese'],
-          ['ko','Korean'],['zh-CN','Chinese (Simplified)'],['ar','Arabic'],['tr','Turkish'],
-          ['nl','Dutch'],['pl','Polish'],['vi','Vietnamese'],['th','Thai'],['id','Indonesian'],
-          ['bn','Bengali'],['ur','Urdu'],['ta','Tamil'],['uk','Ukrainian'],['sv','Swedish']
-        ];
-        const opts = (sel) => LANGS.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${n}</option>`).join('');
         root.innerHTML = `
           <div class="panel">
-            <div class="grid-2" style="margin-bottom:12px">
-              <div><label class="field-label">From</label><select id="trFrom">${opts('en')}</select></div>
-              <div><label class="field-label">To</label><select id="trTo">${opts('es')}</select></div>
-            </div>
-            <div class="grid-2">
-              <div>
-                <label class="field-label">Source Text</label>
-                <textarea id="trIn" rows="6" placeholder="Type text to translate...">Hello, how are you today?</textarea>
-              </div>
-              <div>
-                <label class="field-label">Translation</label>
-                <textarea id="trOut" rows="6" readonly placeholder="Translation appears here..."></textarea>
-              </div>
-            </div>
-            <div class="row" style="margin-top:12px">
-              <button class="btn btn-primary btn-sm" id="trGo">Translate</button>
-              <button class="btn btn-sm" id="trSwap">⇄ Swap Languages</button>
-              <button class="btn btn-sm" id="trCopy">Copy Translation</button>
-              <span id="trSt" style="color:var(--text-muted);font-size:0.82rem"></span>
-            </div>
+            <label class="dropzone" id="exDrop">
+              Click or drop a photo (JPG / PNG / WebP) to strip EXIF metadata
+              <input type="file" id="exFile" accept="image/*" hidden />
+            </label>
+            <div id="exSt" class="output-box" style="margin-top:12px">Waiting for image...</div>
           </div>`;
-        const run = async () => {
-          const text = $('#trIn', root).value.trim();
-          const from = $('#trFrom', root).value;
-          const to = $('#trTo', root).value;
-          if (!text) return;
-          if (from === to) { $('#trOut', root).value = text; return; }
-          $('#trSt', root).textContent = 'Translating...';
+        const run = (f) => {
+          if (!f) return;
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = img.width; c.height = img.height;
+            c.getContext('2d').drawImage(img, 0, 0);
+            const fmt = f.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            c.toBlob((blob) => {
+              downloadBlob(blob, f.name.replace(/\.[^.]+$/, '') + '-clean.' + (fmt === 'image/png' ? 'png' : 'jpg'));
+              $('#exSt', root).textContent = `Cleaned ${f.name} (${img.width}×${img.height}) — EXIF/GPS metadata stripped and downloaded.`;
+            }, fmt, 0.94);
+          };
+          img.src = URL.createObjectURL(f);
+        };
+        $('#exFile', root).onchange = (e) => run(e.target.files[0]);
+        const drop = $('#exDrop', root);
+        drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('dragover'); };
+        drop.ondragleave = () => drop.classList.remove('dragover');
+        drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('dragover'); run(e.dataTransfer.files[0]); };
+      }
+    },
+    {
+      id: 'pdf-watermark',
+      name: 'PDF Watermark Stamp',
+      icon: '💧',
+      category: 'PDF & Documents',
+      keywords: 'pdf watermark text stamp confidential draft',
+      desc: 'Add a diagonal text watermark across every page of a PDF locally.',
+      render: (root) => {
+        root.innerHTML = `
+          <div class="panel">
+            <label class="dropzone" id="wmDrop">
+              Click or drop a PDF file
+              <input type="file" id="wmFile" accept="application/pdf" hidden />
+            </label>
+            <div class="grid-2" style="margin-top:12px">
+              <div><label class="field-label">Watermark Text</label><input id="wmText" type="text" value="CONFIDENTIAL" /></div>
+              <div style="display:flex;align-items:end"><button class="btn btn-primary btn-sm" id="wmRun" style="width:100%;justify-content:center">Add Watermark &amp; Download</button></div>
+            </div>
+            <div id="wmSt" class="output-box" style="margin-top:12px">Waiting for PDF...</div>
+          </div>`;
+        let file = null;
+        const setF = (f) => { if (f) { file = f; $('#wmSt', root).textContent = `Loaded: ${f.name}`; } };
+        $('#wmFile', root).onchange = (e) => setF(e.target.files[0]);
+        const drop = $('#wmDrop', root);
+        drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('dragover'); };
+        drop.ondragleave = () => drop.classList.remove('dragover');
+        drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('dragover'); setF(e.dataTransfer.files[0]); };
+        $('#wmRun', root).onclick = async () => {
+          if (!file) return ($('#wmSt', root).textContent = 'Load a PDF first.');
           try {
-            const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(from + '|' + to)}`;
-            const res = await fetch(url);
-            const data = await res.json();
-            if (data.responseStatus !== 200) throw new Error(data.responseDetails || 'Translation failed');
-            $('#trOut', root).value = data.responseData.translatedText;
-            $('#trSt', root).textContent = 'Done';
-          } catch (e) {
-            $('#trSt', root).textContent = `Error: ${e.message}`;
-          }
+            await loadScript(CDN.pdfLib);
+            const doc = await window.PDFLib.PDFDocument.load(await file.arrayBuffer());
+            const txt = $('#wmText', root).value || 'WATERMARK';
+            doc.getPages().forEach((page) => {
+              const { width, height } = page.getSize();
+              page.drawText(txt, {
+                x: width * 0.2, y: height * 0.45, size: 42,
+                rotate: window.PDFLib.degrees(35),
+                opacity: 0.25
+              });
+            });
+            downloadBlob(new Blob([await doc.save()], { type: 'application/pdf' }), file.name.replace(/\.pdf$/i, '') + '-watermarked.pdf');
+            $('#wmSt', root).textContent = 'Done! Watermarked PDF downloaded.';
+          } catch (e) { $('#wmSt', root).textContent = `Error: ${e.message}`; }
         };
-        $('#trGo', root).onclick = run;
-        $('#trSwap', root).onclick = () => {
-          const a = $('#trFrom', root).value, b = $('#trTo', root).value;
-          $('#trFrom', root).value = b; $('#trTo', root).value = a;
-          const out = $('#trOut', root).value;
-          if (out) $('#trIn', root).value = out;
-          run();
+      }
+    },
+    {
+      id: 'pdf-rotate',
+      name: 'Rotate PDF Pages',
+      icon: '🔄',
+      category: 'PDF & Documents',
+      keywords: 'pdf rotate pages 90 180 270',
+      desc: 'Rotate all pages in a PDF by 90°, 180°, or 270° locally.',
+      render: (root) => {
+        root.innerHTML = `
+          <div class="panel">
+            <label class="dropzone" id="prDrop">
+              Click or drop a PDF file
+              <input type="file" id="prFile" accept="application/pdf" hidden />
+            </label>
+            <div class="grid-2" style="margin-top:12px">
+              <div><label class="field-label">Rotation</label>
+                <select id="prDeg"><option value="90">90° Clockwise</option><option value="180">180°</option><option value="270">270° (90° CCW)</option></select>
+              </div>
+              <div style="display:flex;align-items:end"><button class="btn btn-primary btn-sm" id="prRun" style="width:100%;justify-content:center">Rotate &amp; Download</button></div>
+            </div>
+            <div id="prSt" class="output-box" style="margin-top:12px">Waiting for PDF...</div>
+          </div>`;
+        let file = null;
+        const setF = (f) => { if (f) { file = f; $('#prSt', root).textContent = `Loaded: ${f.name}`; } };
+        $('#prFile', root).onchange = (e) => setF(e.target.files[0]);
+        const drop = $('#prDrop', root);
+        drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('dragover'); };
+        drop.ondragleave = () => drop.classList.remove('dragover');
+        drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('dragover'); setF(e.dataTransfer.files[0]); };
+        $('#prRun', root).onclick = async () => {
+          if (!file) return ($('#prSt', root).textContent = 'Load a PDF first.');
+          try {
+            await loadScript(CDN.pdfLib);
+            const doc = await window.PDFLib.PDFDocument.load(await file.arrayBuffer());
+            const deg = parseInt($('#prDeg', root).value, 10) || 90;
+            doc.getPages().forEach((p) => p.setRotation(window.PDFLib.degrees((p.getRotation().angle + deg) % 360)));
+            downloadBlob(new Blob([await doc.save()], { type: 'application/pdf' }), file.name.replace(/\.pdf$/i, '') + '-rotated.pdf');
+            $('#prSt', root).textContent = 'Done! Rotated PDF downloaded.';
+          } catch (e) { $('#prSt', root).textContent = `Error: ${e.message}`; }
         };
-        $('#trCopy', root).onclick = () => navigator.clipboard?.writeText($('#trOut', root).value);
-        run();
+      }
+    },
+    {
+      id: 'mock-data',
+      name: 'Mock Data Generator (JSON / CSV)',
+      icon: '🧪',
+      category: 'Developer & Data',
+      keywords: 'mock fake data json csv users generator',
+      desc: 'Generate realistic mock user datasets in JSON or CSV for testing.',
+      render: (root) => {
+        root.innerHTML = `
+          <div class="panel">
+            <div class="row" style="margin-bottom:12px">
+              <label>Rows: <input id="mdN" type="number" value="10" min="1" max="100" style="width:80px" /></label>
+              <button class="btn btn-primary btn-sm" id="mdJson">Generate JSON</button>
+              <button class="btn btn-sm" id="mdCsv">Generate CSV</button>
+            </div>
+            <div id="mdOut" class="output-box"></div>
+          </div>`;
+        const first = ['Alex','Jordan','Sam','Taylor','Morgan','Casey','Riley','Jamie'];
+        const last = ['Smith','Patel','Kim','Garcia','Lee','Chen','Brown','Khan'];
+        const mk = (n) => Array.from({ length: n }, (_, i) => {
+          const f = first[Math.floor(Math.random() * first.length)];
+          const l = last[Math.floor(Math.random() * last.length)];
+          return { id: i + 1, name: `${f} ${l}`, email: `${f.toLowerCase()}.${l.toLowerCase()}${i + 1}@example.com`, active: Math.random() > 0.3 };
+        });
+        $('#mdJson', root).onclick = () => { $('#mdOut', root).textContent = JSON.stringify(mk(Math.min(100, Math.max(1, +$('#mdN', root).value || 10))), null, 2); };
+        $('#mdCsv', root).onclick = () => {
+          const rows = mk(Math.min(100, Math.max(1, +$('#mdN', root).value || 10)));
+          $('#mdOut', root).textContent = ['id,name,email,active', ...rows.map((r) => `${r.id},"${r.name}",${r.email},${r.active}`)].join('\n');
+        };
+        $('#mdJson', root).click();
       }
     },
     {

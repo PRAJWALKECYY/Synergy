@@ -1,31 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Synergy — 54 Client-Side Tools, Translator & Retro Games</title>
-  <meta name="description" content="54 fast, privacy-first micro-tools & retro games running 100% in your browser. PDF tools, QR/Barcode, Translator, OCR, Retro Emulator, and more." />
+  <title>Synergy — Free Client-Side Tools, Zero Uploads</title>
+  <meta name="description" content="51 free browser-local tools for images, PDFs, JSON, CSV, code, design, QR codes, audio, and security. Zero uploads, no sign-up." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
-  <!-- Site Access Gate -->
-  <div id="siteLock" class="site-lock" role="dialog" aria-modal="true" aria-label="Site access">
-    <div class="site-lock-card">
-      <div class="brand-logo" style="margin:0 auto 14px;width:44px;height:44px;font-size:1.25rem">🔒</div>
-      <h2 style="margin:0 0 6px;font-size:1.25rem">Synergy is Locked</h2>
-      <p style="margin:0 0 16px;color:var(--text-muted);font-size:0.86rem">Enter the access code to continue.</p>
-      <form id="siteLockForm" autocomplete="off">
-        <input id="siteLockInput" type="password" inputmode="numeric" placeholder="Enter password…" autofocus />
-        <div id="siteLockErr" class="status-err" style="min-height:20px;margin:8px 0"></div>
-        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Unlock</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Top Navbar (Jellykit-inspired clean centered header) -->
   <header class="jk-header">
     <div class="jk-header-inner">
       <button id="brandHomeBtn" class="brand" title="Back to all tools">
@@ -33,7 +18,7 @@
         <div class="brand-text">
           <h1>Synergy</h1>
         </div>
-        <span class="privacy-badge">● 100% Local</span>
+        <span class="privacy-badge">● 100% Browser-Local</span>
       </button>
 
       <div class="topbar-right">
@@ -41,8 +26,7 @@
           <span>⌕ Quick search…</span>
           <kbd>Ctrl K</kbd>
         </button>
-        <button id="lockSiteBtn" class="icon-btn" title="Lock Site" aria-label="Lock site">🔒</button>
-        <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">◐</button>
+        <button id="themeToggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle theme">◐</button>
       </div>
     </div>
   </header>
@@ -50,28 +34,28 @@
   <main class="jk-main">
     <!-- Centered Hero (Home Only) -->
     <section id="heroBanner" class="jk-hero">
-      <span class="hero-eyebrow">⚡ 54 Tools &amp; Games • Zero Uploads • Zero Ads</span>
+      <span class="hero-eyebrow">⚡ 51 Browser-Local Tools • Zero Uploads • No Sign-Up</span>
       <h2>Every utility you need,<br />right in your browser.</h2>
-      <p>Fast, private, client-side tools for PDFs, images, QR codes, translation, code formatting, and retro games.</p>
+      <p>Fast, private, client-side tools for PDFs, images, spreadsheets, QR codes, OCR, code, design, and security.</p>
 
       <div class="jk-search-box">
         <span class="search-icon">⌕</span>
-        <input id="heroSearch" type="search" placeholder="Search 54 tools (e.g. pdf, sign, crop, qr, translate, password, mario)…" autocomplete="off" />
+        <input id="heroSearch" type="search" placeholder="Search tools (e.g. pdf, sign, crop, exif, qr, json, password)…" autocomplete="off" />
         <kbd>Ctrl K</kbd>
       </div>
 
       <div class="quick-chips">
-        <button class="quick-chip" data-jump="pdf-to-word">📄 PDF to Word</button>
+        <button class="quick-chip" data-jump="pdf-merge">📚 Merge PDF</button>
         <button class="quick-chip" data-jump="pdf-sign">✍️ Sign PDF</button>
+        <button class="quick-chip" data-jump="image-compressor">🖼️ Compress Image</button>
+        <button class="quick-chip" data-jump="exif-strip">🛡️ Strip EXIF</button>
         <button class="quick-chip" data-jump="qr-generator">📱 QR Code</button>
-        <button class="quick-chip" data-jump="translator">🌐 Translator</button>
+        <button class="quick-chip" data-jump="json-formatter">{} JSON</button>
         <button class="quick-chip" data-jump="password-gen">🔑 Password Vault</button>
-        <button class="quick-chip" data-jump="image-crop">✂️ Image Cropper</button>
-        <button class="quick-chip" data-jump="retro-emulator">🕹️ Emulator</button>
       </div>
     </section>
 
-    <!-- Centered Category Pills (Home Only) -->
+    <!-- Category Filter Pills (Home Only) -->
     <div id="categoryBar" class="category-bar" role="tablist" aria-label="Filter by category"></div>
 
     <!-- Home Directory Grid -->
@@ -95,7 +79,7 @@
   </main>
 
   <footer class="jk-footer">
-    <span>⚡ Synergy — 54 client-side tools &amp; games. Files stay on your device.</span>
+    <span>⚡ Synergy — 100% browser-local tools. Your files never leave your device.</span>
   </footer>
 
   <!-- Command Palette Modal (Ctrl+K) -->
@@ -103,7 +87,7 @@
     <div class="cmd-box">
       <div class="cmd-input-wrap">
         <span>⌕</span>
-        <input id="cmdInput" type="text" placeholder="Type a tool name or keyword (e.g. pdf, json, qr, translate)…" autocomplete="off" />
+        <input id="cmdInput" type="text" placeholder="Type a tool name or keyword (e.g. pdf, json, qr, exif)…" autocomplete="off" />
         <kbd>ESC</kbd>
       </div>
       <div id="cmdResults" class="cmd-results"></div>
@@ -112,10 +96,9 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="firebase-config.js?v=6"></script>
-  <script src="tools-extra.js?v=6"></script>
-  <script src="tools-more.js?v=6"></script>
-  <script src="tools-games.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="firebase-config.js?v=7"></script>
+  <script src="tools-extra.js?v=7"></script>
+  <script src="tools-more.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

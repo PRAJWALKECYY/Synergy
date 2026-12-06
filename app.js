@@ -1183,7 +1183,7 @@
     }
   ];
 
-  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...(window.GAME_TOOLS || []), ...CORE_TOOLS];
+  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...CORE_TOOLS];
 
   let activeCategory = 'All';
 
@@ -1338,7 +1338,7 @@
     localStorage.setItem(STORAGE_THEME, theme);
   }
 
-  setTheme(localStorage.getItem(STORAGE_THEME) || 'dark');
+  setTheme(localStorage.getItem(STORAGE_THEME) || 'light');
 
   $('#themeToggle').onclick = () => {
     setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
@@ -1382,44 +1382,4 @@
   const initialId = location.hash.replace('#', '');
   if (initialId && TOOLS.some((t) => t.id === initialId)) openTool(initialId);
   else renderHome();
-
-  // --- Site Access Gate ---
-  const ACCESS_HASH = 'b46bc082700031e608552e32038805137938870605fd69fc83f9b9fe258f59d9';
-  const UNLOCK_KEY = 'synergy_unlocked';
-  const lockEl = $('#siteLock');
-  const lockInp = $('#siteLockInput');
-  const lockErr = $('#siteLockErr');
-
-  const sha256Hex = async (str) => {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  };
-
-  const unlockSite = () => {
-    sessionStorage.setItem(UNLOCK_KEY, '1');
-    lockEl.classList.add('hidden');
-  };
-
-  if (sessionStorage.getItem(UNLOCK_KEY) === '1') {
-    lockEl.classList.add('hidden');
-  }
-
-  $('#siteLockForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const h = await sha256Hex(lockInp.value.trim());
-    if (h === ACCESS_HASH) {
-      lockErr.textContent = '';
-      lockInp.value = '';
-      unlockSite();
-    } else {
-      lockErr.textContent = 'Incorrect password';
-      lockInp.select();
-    }
-  });
-
-  $('#lockSiteBtn').onclick = () => {
-    sessionStorage.removeItem(UNLOCK_KEY);
-    lockEl.classList.remove('hidden');
-    lockInp.focus();
-  };
 })();

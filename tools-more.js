@@ -114,39 +114,6 @@
       }
     },
     {
-      id: 'todo-kanban', name: 'Local To-Do Checklist', icon: '✅', category: 'Design & Everyday',
-      keywords: 'todo tasks checklist localstorage productivity',
-      desc: 'Quick task list saved automatically in your browser.',
-      render: (root) => {
-        const KEY = 'microtools_todos';
-        let items = JSON.parse(localStorage.getItem(KEY) || '[]');
-        root.innerHTML = `
-          <div class="panel">
-            <div class="row">
-              <input id="tdIn" type="text" placeholder="Add a task..." style="flex:1" />
-              <button class="btn btn-primary btn-sm" id="tdAdd">Add</button>
-              <button class="btn btn-sm" id="tdClear">Clear Done</button>
-            </div>
-            <div id="tdList" style="margin-top:14px"></div>
-          </div>`;
-        const save = () => { localStorage.setItem(KEY, JSON.stringify(items)); draw(); };
-        const draw = () => {
-          $('#tdList', root).innerHTML = items.length ? items.map((it, i) => `
-            <div class="row" style="padding:6px 0;border-bottom:1px solid var(--border);justify-content:space-between">
-              <label style="cursor:pointer;${it.done ? 'text-decoration:line-through;color:var(--text-muted)' : ''}">
-                <input type="checkbox" data-i="${i}" ${it.done ? 'checked' : ''} /> ${esc(it.text)}
-              </label>
-              <button class="btn btn-sm" data-del="${i}">✕</button>
-            </div>`).join('') : '<p style="color:var(--text-muted)">No tasks yet.</p>';
-          root.querySelectorAll('[data-i]').forEach((c) => c.onchange = () => { items[c.dataset.i].done = c.checked; save(); });
-          root.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { items.splice(b.dataset.del, 1); save(); });
-        };
-        $('#tdAdd', root).onclick = () => { const v = $('#tdIn', root).value.trim(); if (!v) return; items.push({ text: v, done: false }); $('#tdIn', root).value = ''; save(); };
-        $('#tdClear', root).onclick = () => { items = items.filter((x) => !x.done); save(); };
-        draw();
-      }
-    },
-    {
       id: 'meeting-tz', name: 'World Clock & Timezone Planner', icon: '🌍', category: 'Time & Converters',
       keywords: 'world clock timezone utc est pst ist meeting',
       desc: 'Compare current times across major global timezones at a glance.',
