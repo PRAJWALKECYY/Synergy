@@ -1183,27 +1183,50 @@
     }
   ];
 
-  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...CORE_TOOLS];
+  const CAT_REMAP = {
+    'image-compressor': 'Images', 'image-crop': 'Images', 'image-converter': 'Images', 'exif-strip': 'Images', 'favicon-gen': 'Images', 'image-filters': 'Images', 'svg-to-png': 'Images',
+    'pdf-to-word': 'PDF', 'pdf-merge': 'PDF', 'pdf-split': 'PDF', 'pdf-sign': 'PDF', 'pdf-watermark': 'PDF', 'pdf-rotate': 'PDF', 'images-to-pdf': 'PDF', 'pdf-to-images': 'PDF',
+    'csv-excel': 'Data', 'json-formatter': 'Data', 'json-csv': 'Data', 'json-yaml': 'Data', 'mock-data': 'Data', 'json-flatten': 'Data',
+    'regex-tester': 'Developer', 'text-diff': 'Developer', 'base64': 'Developer', 'url-encoder': 'Developer', 'cron-explainer': 'Developer', 'subnet-calc': 'Developer', 'curl-fetch': 'Developer', 'html-entity': 'Developer',
+    'word-counter': 'Text', 'case-converter': 'Text', 'text-cleaner': 'Text', 'find-replace': 'Text', 'markdown-preview': 'Text', 'extract-emails-urls': 'Text',
+    'color-contrast': 'Design', 'css-gradient-shadow': 'Design', 'aspect-ratio': 'Design', 'px-rem': 'Design', 'css-shadow-glass': 'Design', 'type-scale': 'Design',
+    'zip-tool': 'Files', 'file-hex': 'Files', 'file-sha256': 'Files',
+    'qr-generator': 'Utilities', 'qr-scanner': 'Utilities', 'barcode-gen': 'Utilities', 'image-ocr': 'Utilities', 'timestamp': 'Utilities', 'meeting-tz': 'Utilities', 'unit-base': 'Utilities', 'age-date': 'Utilities', 'pomodoro-notes': 'Utilities',
+    'invoice-gen': 'Business', 'resume-builder': 'Business', 'percent-tip': 'Business', 'loan-emi': 'Business', 'margin-breakeven': 'Business',
+    'og-preview': 'Social', 'social-avatar': 'Social',
+    'password-gen': 'Security', 'uuid-gen': 'Security', 'hash-jwt': 'Security', 'aes-encrypt': 'Security',
+    'audio-tts': 'Media', 'tone-gen': 'Media', 'video-frame': 'Media'
+  };
+
+  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...(window.JELLY_TOOLS || []), ...CORE_TOOLS].map((t) => ({
+    ...t,
+    category: CAT_REMAP[t.id] || t.category
+  }));
 
   const STORAGE_RECENT = 'synergy_recent';
   let recentIds = JSON.parse(localStorage.getItem(STORAGE_RECENT) || '[]');
   let activeCategory = null;
 
   const CAT_META = {
-    'PDF & Documents': { num: '01', color: 'var(--coral)', desc: 'Merge, split, sign, rotate, watermark, convert PDFs to Word/Images, and build invoices.' },
-    'QR, OCR & Media': { num: '02', color: 'var(--acid)', desc: 'Compress, crop, rotate images, strip EXIF, generate QR/Barcodes, OCR, and record audio.' },
-    'Developer & Data': { num: '03', color: 'var(--blue)', desc: 'Format JSON, test regex, diff text, convert Excel/CSV/YAML, mock data, cron, CIDR, and ZIP.' },
-    'Text & Writing': { num: '04', color: 'var(--yellow)', desc: 'Count words, convert cases/slugs, clean & deduplicate lines, find/replace, and Markdown.' },
-    'Security & Encoding': { num: '05', color: 'var(--acid)', desc: 'Password generator & Firebase Vault, UUIDs, Base64, SHA-256 hashes, and JWT decoder.' },
-    'Time & Converters': { num: '06', color: 'var(--blue)', desc: 'Unix timestamps, world clocks, unit/base converters, loans/EMI, percentages, and date diff.' },
-    'Design & Everyday': { num: '07', color: 'var(--coral)', desc: 'WCAG color contrast, CSS gradients, favicons, aspect ratio, PX↔REM, and Pomodoro.' }
+    'Images':    { num: '01', color: 'var(--acid)',   desc: 'Compress, resize, crop, apply filters, strip EXIF, rasterize SVGs, and build favicons locally.' },
+    'PDF':       { num: '02', color: 'var(--coral)',  desc: 'Merge, split, sign, rotate, watermark, and convert PDFs to Word or images with zero uploads.' },
+    'Data':      { num: '03', color: 'var(--acid)',   desc: 'Format, validate, flatten, and convert JSON, CSV, YAML, Excel (.xlsx), and mock datasets.' },
+    'Developer': { num: '04', color: 'var(--blue)',   desc: 'Diff, regex, Base64, URL parser, cURL to fetch(), HTML entities, cron, and CIDR subnet tools.' },
+    'Text':      { num: '05', color: 'var(--yellow)', desc: 'Count words, convert cases, clean lists, extract emails/URLs, find/replace, and Markdown.' },
+    'Design':    { num: '06', color: 'var(--coral)',  desc: 'CSS gradients, shadows, glassmorphism, WCAG color contrast, type scales, and aspect ratios.' },
+    'Files':     { num: '07', color: 'var(--acid)',   desc: 'Create/extract ZIP archives in RAM, inspect magic-byte hex dumps, and verify SHA-256.' },
+    'Utilities': { num: '08', color: 'var(--yellow)', desc: 'QR & barcode tools, OCR text extraction, unit/base converters, world clocks, and Pomodoro.' },
+    'Business':  { num: '09', color: 'var(--yellow)', desc: 'Export watermark-free PDF invoices, resumes, profit margin, break-even, and loan EMI math.' },
+    'Social':    { num: '10', color: 'var(--coral)',  desc: 'Design Open Graph social cards, meta tags, and circular profile avatars locally.' },
+    'Security':  { num: '11', color: 'var(--acid)',   desc: 'Password generator & Firebase Vault, AES-256-GCM encryption, UUIDs, SHA hashes, and JWT.' },
+    'Media':     { num: '12', color: 'var(--blue)',   desc: 'Voice recorder, text-to-speech, Web Audio tones, and video frame PNG extraction.' }
   };
 
   function getCategories(list) {
     const map = new Map();
-    list.forEach((t) => {
-      if (!map.has(t.category)) map.set(t.category, []);
-      map.get(t.category).push(t);
+    Object.keys(CAT_META).forEach((k) => {
+      const items = list.filter((t) => t.category === k);
+      if (items.length) map.set(k, items);
     });
     return map;
   }
