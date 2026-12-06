@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Synergy — 52 Client-Side Tools, Translator & Retro Games</title>
-  <meta name="description" content="52 fast, privacy-first micro-tools & retro games running 100% in your browser. PDF to Word, Merge/Split PDF, QR/Barcode, Translator, OCR, Retro Emulator, and more." />
+  <title>Synergy — 54 Client-Side Tools, Translator & Retro Games</title>
+  <meta name="description" content="54 fast, privacy-first micro-tools & retro games running 100% in your browser. PDF tools, QR/Barcode, Translator, OCR, Retro Emulator, and more." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- Site Access Gate -->
@@ -25,112 +25,85 @@
     </div>
   </div>
 
-  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <!-- Top Navbar (Jellykit-inspired clean centered header) -->
+  <header class="jk-header">
+    <div class="jk-header-inner">
+      <button id="brandHomeBtn" class="brand" title="Back to all tools">
+        <span class="brand-logo">⚡</span>
+        <div class="brand-text">
+          <h1>Synergy</h1>
+        </div>
+        <span class="privacy-badge">● 100% Local</span>
+      </button>
 
-  <div class="app-shell">
-    <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar" aria-label="Sidebar navigation">
-      <div class="sidebar-top">
-        <button id="brandHomeBtn" class="brand" title="Back to all tools">
-          <span class="brand-logo">⚡</span>
-          <div class="brand-text">
-            <h1>Synergy</h1>
-            <p class="subtitle">52 client-side tools</p>
-          </div>
+      <div class="topbar-right">
+        <button id="cmdOpenBtn" class="cmd-trigger" title="Quick Jump (Ctrl+K)">
+          <span>⌕ Quick search…</span>
+          <kbd>Ctrl K</kbd>
         </button>
-        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close menu">✕</button>
+        <button id="lockSiteBtn" class="icon-btn" title="Lock Site" aria-label="Lock site">🔒</button>
+        <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">◐</button>
       </div>
-
-      <div class="search-wrap">
-        <span class="search-icon">⌕</span>
-        <input id="toolSearch" type="search" placeholder="Filter tools…" autocomplete="off" />
-        <kbd class="kbd-hint">Ctrl K</kbd>
-      </div>
-
-      <nav id="toolNav" class="tool-nav" aria-label="Tools navigation"></nav>
-
-      <div class="sidebar-footer">
-        <span class="privacy-pill">● 100% Client-Side</span>
-        <small>Files never leave your browser.</small>
-      </div>
-    </aside>
-
-    <!-- Main Workspace -->
-    <div class="main-wrap">
-      <!-- Sticky Glass Topbar -->
-      <header class="sticky-topbar">
-        <div class="topbar-left">
-          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
-          <div class="breadcrumb">
-            <button id="homeBtn" class="crumb-link">All Tools</button>
-            <span id="crumbSep" class="crumb-sep hidden">/</span>
-            <span id="activeCategoryBadge" class="category-badge hidden"></span>
-          </div>
-        </div>
-
-        <div class="topbar-right">
-          <button id="cmdOpenBtn" class="cmd-trigger" title="Quick Jump (Ctrl+K)">
-            <span>Quick search…</span>
-            <kbd>Ctrl K</kbd>
-          </button>
-          <button id="pinCurrentBtn" class="btn btn-ghost btn-sm hidden" title="Pin/Unpin tool">☆ Pin</button>
-          <button id="lockSiteBtn" class="icon-btn" title="Lock Site" aria-label="Lock site">🔒</button>
-          <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">◐</button>
-        </div>
-      </header>
-
-      <main class="main-content">
-        <!-- Hero Banner (Home Only) -->
-        <section id="heroBanner" class="hero-banner">
-          <div class="hero-content">
-            <span class="hero-eyebrow">⚡ Zero-Backend • Privacy-First</span>
-            <h2>Every everyday tool &amp; retro game, in one fast tab.</h2>
-            <p>PDF conversion, QR &amp; OCR, Translator, Firebase Password Vault, developer formatters, and browser games.</p>
-            <div class="hero-search-row">
-              <div class="hero-search-wrap">
-                <span class="search-icon">⌕</span>
-                <input id="heroSearch" type="search" placeholder="Search 52 tools (e.g. pdf, qr, translate, password, mario)…" autocomplete="off" />
-              </div>
-              <div class="quick-chips">
-                <button class="quick-chip" data-jump="pdf-to-word">📄 PDF to Word</button>
-                <button class="quick-chip" data-jump="qr-generator">📱 QR Code</button>
-                <button class="quick-chip" data-jump="translator">🌐 Translator</button>
-                <button class="quick-chip" data-jump="password-gen">🔑 Password Vault</button>
-                <button class="quick-chip" data-jump="retro-emulator">🕹️ Emulator</button>
-              </div>
-            </div>
-          </div>
-          <div class="hero-stats">
-            <div class="hero-stat"><strong>52</strong><span>Tools &amp; Games</span></div>
-            <div class="hero-stat"><strong>0</strong><span>Ads &amp; Bloat</span></div>
-            <div class="hero-stat"><strong>100%</strong><span>Browser-First</span></div>
-          </div>
-        </section>
-
-        <!-- Category Filter Pills (Home Only) -->
-        <div id="categoryBar" class="category-bar" role="tablist" aria-label="Filter by category"></div>
-
-        <!-- Tool Header (Active Tool Only) -->
-        <div id="toolHeader" class="tool-header hidden">
-          <h2 id="activeToolTitle"></h2>
-          <p id="activeToolDesc" class="tool-desc"></p>
-        </div>
-
-        <!-- Home Directory Grid -->
-        <section id="homeView" class="home-view"></section>
-
-        <!-- Active Tool Container -->
-        <section id="toolView" class="tool-view hidden"></section>
-      </main>
     </div>
-  </div>
+  </header>
+
+  <main class="jk-main">
+    <!-- Centered Hero (Home Only) -->
+    <section id="heroBanner" class="jk-hero">
+      <span class="hero-eyebrow">⚡ 54 Tools &amp; Games • Zero Uploads • Zero Ads</span>
+      <h2>Every utility you need,<br />right in your browser.</h2>
+      <p>Fast, private, client-side tools for PDFs, images, QR codes, translation, code formatting, and retro games.</p>
+
+      <div class="jk-search-box">
+        <span class="search-icon">⌕</span>
+        <input id="heroSearch" type="search" placeholder="Search 54 tools (e.g. pdf, sign, crop, qr, translate, password, mario)…" autocomplete="off" />
+        <kbd>Ctrl K</kbd>
+      </div>
+
+      <div class="quick-chips">
+        <button class="quick-chip" data-jump="pdf-to-word">📄 PDF to Word</button>
+        <button class="quick-chip" data-jump="pdf-sign">✍️ Sign PDF</button>
+        <button class="quick-chip" data-jump="qr-generator">📱 QR Code</button>
+        <button class="quick-chip" data-jump="translator">🌐 Translator</button>
+        <button class="quick-chip" data-jump="password-gen">🔑 Password Vault</button>
+        <button class="quick-chip" data-jump="image-crop">✂️ Image Cropper</button>
+        <button class="quick-chip" data-jump="retro-emulator">🕹️ Emulator</button>
+      </div>
+    </section>
+
+    <!-- Centered Category Pills (Home Only) -->
+    <div id="categoryBar" class="category-bar" role="tablist" aria-label="Filter by category"></div>
+
+    <!-- Home Directory Grid -->
+    <section id="homeView" class="home-view"></section>
+
+    <!-- Focused Single-Tool Workspace -->
+    <section id="toolWorkspace" class="tool-workspace hidden">
+      <div class="tool-ws-bar">
+        <button id="homeBtn" class="btn btn-sm">← All Tools</button>
+        <div class="row">
+          <span id="activeCategoryBadge" class="category-badge"></span>
+          <button id="pinCurrentBtn" class="btn btn-sm" title="Pin/Unpin tool">☆ Pin</button>
+        </div>
+      </div>
+      <div class="tool-header">
+        <h2 id="activeToolTitle"></h2>
+        <p id="activeToolDesc" class="tool-desc"></p>
+      </div>
+      <div id="toolView" class="tool-view"></div>
+    </section>
+  </main>
+
+  <footer class="jk-footer">
+    <span>⚡ Synergy — 54 client-side tools &amp; games. Files stay on your device.</span>
+  </footer>
 
   <!-- Command Palette Modal (Ctrl+K) -->
   <div id="cmdModal" class="cmd-modal hidden" role="dialog" aria-modal="true" aria-label="Quick tool search">
     <div class="cmd-box">
       <div class="cmd-input-wrap">
         <span>⌕</span>
-        <input id="cmdInput" type="text" placeholder="Type a tool name or keyword (e.g. pdf, json, qr, mario)…" autocomplete="off" />
+        <input id="cmdInput" type="text" placeholder="Type a tool name or keyword (e.g. pdf, json, qr, translate)…" autocomplete="off" />
         <kbd>ESC</kbd>
       </div>
       <div id="cmdResults" class="cmd-results"></div>
@@ -139,10 +112,10 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="firebase-config.js?v=5"></script>
-  <script src="tools-extra.js?v=5"></script>
-  <script src="tools-more.js?v=5"></script>
-  <script src="tools-games.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="firebase-config.js?v=6"></script>
+  <script src="tools-extra.js?v=6"></script>
+  <script src="tools-more.js?v=6"></script>
+  <script src="tools-games.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

@@ -1204,35 +1204,6 @@
       : TOOLS;
   }
 
-  function renderSidebar() {
-    const nav = $('#toolNav');
-    const filtered = filterTools();
-    let html = '';
-
-    if (pins.length && !searchQuery.trim()) {
-      const pinnedTools = TOOLS.filter((t) => pins.includes(t.id));
-      if (pinnedTools.length) {
-        html += `<div class="nav-group-label">★ Pinned</div>`;
-        html += pinnedTools.map((t) => navBtnHtml(t)).join('');
-      }
-    }
-
-    for (const [cat, items] of getCategories(filtered)) {
-      html += `<div class="nav-group-label">${esc(cat)}</div>`;
-      html += items.map((t) => navBtnHtml(t)).join('');
-    }
-
-    nav.innerHTML = html || `<p style="padding:12px;color:var(--text-muted);font-size:0.84rem">No matching tools</p>`;
-    nav.querySelectorAll('.nav-item').forEach((btn) => {
-      btn.onclick = () => openTool(btn.dataset.id);
-    });
-  }
-
-  function navBtnHtml(t) {
-    const active = t.id === activeToolId ? 'active' : '';
-    return `<button class="nav-item ${active}" data-id="${t.id}"><span class="nav-icon">${t.icon}</span><span>${esc(t.name)}</span></button>`;
-  }
-
   function renderCategoryBar() {
     const bar = $('#categoryBar');
     const cats = ['All', ...(pins.length ? ['Pinned'] : []), ...getCategories(TOOLS).keys()];
@@ -1290,29 +1261,17 @@
     });
   }
 
-  function closeDrawer() {
-    $('#sidebar').classList.remove('open');
-    $('#drawerBackdrop').classList.add('hidden');
-  }
-
   function renderHome() {
     activeToolId = null;
     if (location.hash) location.hash = '';
-    closeDrawer();
 
-    $('#crumbSep').classList.add('hidden');
-    $('#activeCategoryBadge').classList.add('hidden');
-    $('#pinCurrentBtn').classList.add('hidden');
-    $('#toolHeader').classList.add('hidden');
-    $('#toolView').classList.add('hidden');
-
+    $('#toolWorkspace').classList.add('hidden');
     $('#heroBanner').classList.remove('hidden');
     $('#categoryBar').classList.remove('hidden');
     $('#homeView').classList.remove('hidden');
 
     renderCategoryBar();
     renderHomeGrid();
-    renderSidebar();
   }
 
   function openTool(id) {
@@ -1320,23 +1279,17 @@
     if (!tool) return renderHome();
     activeToolId = id;
     location.hash = id;
-    closeDrawer();
-
-    $('#crumbSep').classList.remove('hidden');
-    const badge = $('#activeCategoryBadge');
-    badge.textContent = tool.category;
-    badge.classList.remove('hidden');
 
     $('#heroBanner').classList.add('hidden');
     $('#categoryBar').classList.add('hidden');
     $('#homeView').classList.add('hidden');
 
-    $('#toolHeader').classList.remove('hidden');
+    $('#toolWorkspace').classList.remove('hidden');
+    $('#activeCategoryBadge').textContent = tool.category;
     $('#activeToolTitle').textContent = `${tool.icon} ${tool.name}`;
     $('#activeToolDesc').textContent = tool.desc;
 
     const pinBtn = $('#pinCurrentBtn');
-    pinBtn.classList.remove('hidden');
     const updatePinBtn = () => {
       const pinned = pins.includes(id);
       pinBtn.textContent = pinned ? '★ Pinned' : '☆ Pin';
@@ -1346,14 +1299,11 @@
       pins = pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id];
       localStorage.setItem(STORAGE_PINS, JSON.stringify(pins));
       updatePinBtn();
-      renderSidebar();
     };
 
     const view = $('#toolView');
-    view.classList.remove('hidden');
     view.innerHTML = '';
     tool.render(view);
-    renderSidebar();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1394,12 +1344,6 @@
     setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   };
 
-  $('#menuToggle').onclick = () => {
-    $('#sidebar').classList.add('open');
-    $('#drawerBackdrop').classList.remove('hidden');
-  };
-  $('#closeSidebarBtn').onclick = closeDrawer;
-  $('#drawerBackdrop').onclick = closeDrawer;
   $('#homeBtn').onclick = renderHome;
   $('#brandHomeBtn').onclick = renderHome;
 
@@ -1407,17 +1351,13 @@
   $('#cmdModal').onclick = (e) => { if (e.target.id === 'cmdModal') closeCmd(); };
   $('#cmdInput').addEventListener('input', (e) => renderCmdResults(e.target.value));
 
-  const searchInp = $('#toolSearch');
   const heroSearch = $('#heroSearch');
-  const syncSearch = (val) => {
-    searchQuery = val;
-    if (searchInp.value !== val) searchInp.value = val;
-    if (heroSearch && heroSearch.value !== val) heroSearch.value = val;
-    renderSidebar();
-    if (!activeToolId) renderHomeGrid();
-  };
-  searchInp.addEventListener('input', (e) => syncSearch(e.target.value));
-  if (heroSearch) heroSearch.addEventListener('input', (e) => syncSearch(e.target.value));
+  if (heroSearch) {
+    heroSearch.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderHomeGrid();
+    });
+  }
 
   document.querySelectorAll('.quick-chip[data-jump]').forEach((b) => {
     b.onclick = () => openTool(b.dataset.jump);

@@ -814,6 +814,140 @@
         ['#cg1', '#cg2', '#cgAng'].forEach((s) => $(s, root).oninput = upd);
         upd();
       }
+    },
+    {
+      id: 'pdf-sign',
+      name: 'Sign PDF (Draw Signature)',
+      icon: '✍️',
+      category: 'PDF & Documents',
+      keywords: 'pdf sign signature draw document',
+      desc: 'Draw your signature and stamp it onto any PDF page locally in your browser.',
+      render: (root) => {
+        root.innerHTML = `
+          <div class="panel">
+            <label class="dropzone" id="sgDrop">
+              Click or drop a PDF file to sign
+              <input type="file" id="sgFile" accept="application/pdf" hidden />
+            </label>
+            <div class="grid-2" style="margin-top:14px">
+              <div>
+                <label class="field-label">Draw Signature</label>
+                <canvas id="sgPad" width="360" height="140" style="width:100%;background:#fff;border-radius:8px;border:1px solid var(--border);touch-action:none;cursor:crosshair"></canvas>
+                <div class="row" style="margin-top:8px">
+                  <button class="btn btn-sm" id="sgClear">Clear Signature</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Page Number (1 = first, 0 = last)</label>
+                <input id="sgPage" type="number" value="0" min="0" />
+                <label class="field-label" style="margin-top:10px">Placement</label>
+                <select id="sgPos">
+                  <option value="br">Bottom Right</option>
+                  <option value="bl">Bottom Left</option>
+                  <option value="bc">Bottom Center</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="sgApply" style="margin-top:14px;width:100%;justify-content:center">Sign &amp; Download PDF</button>
+              </div>
+            </div>
+            <div id="sgSt" class="output-box" style="margin-top:12px">Load a PDF and draw your signature above.</div>
+          </div>`;
+        let pdfFile = null;
+        const pad = $('#sgPad', root);
+        const ctx = pad.getContext('2d');
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        let drawing = false;
+        const pt = (e) => {
+          const r = pad.getBoundingClientRect();
+          const t = e.touches ? e.touches[0] : e;
+          return { x: (t.clientX - r.left) * (pad.width / r.width), y: (t.clientY - r.top) * (pad.height / r.height) };
+        };
+        pad.onpointerdown = (e) => { drawing = true; const p = pt(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+        pad.onpointermove = (e) => { if (!drawing) return; const p = pt(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+        pad.onpointerup = () => { drawing = false; };
+        $('#sgClear', root).onclick = () => ctx.clearRect(0, 0, pad.width, pad.height);
+        const setFile = (f) => { if (f) { pdfFile = f; $('#sgSt', root).textContent = `Loaded: ${f.name}`; } };
+        $('#sgFile', root).onchange = (e) => setFile(e.target.files[0]);
+        const drop = $('#sgDrop', root);
+        drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('dragover'); };
+        drop.ondragleave = () => drop.classList.remove('dragover');
+        drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('dragover'); setFile(e.dataTransfer.files[0]); };
+
+        $('#sgApply', root).onclick = async () => {
+          if (!pdfFile) return ($('#sgSt', root).textContent = 'Please load a PDF first.');
+          try {
+            $('#sgSt', root).textContent = 'Signing PDF...';
+            await loadScript(CDN.pdfLib);
+            const doc = await window.PDFLib.PDFDocument.load(await pdfFile.arrayBuffer());
+            const pngUrl = pad.toDataURL('image/png');
+            const sigImg = await doc.embedPng(pngUrl);
+            const pages = doc.getPages();
+            const pNum = parseInt($('#sgPage', root).value, 10) || 0;
+            const page = pNum === 0 ? pages[pages.length - 1] : pages[Math.min(pages.length - 1, Math.max(0, pNum - 1))];
+            const { width } = page.getSize();
+            const sigW = 150, sigH = 58;
+            const pos = $('#sgPos', root).value;
+            const x = pos === 'bl' ? 40 : pos === 'bc' ? (width - sigW) / 2 : width - sigW - 40;
+            page.drawImage(sigImg, { x, y: 36, width: sigW, height: sigH });
+            downloadBlob(new Blob([await doc.save()], { type: 'application/pdf' }), pdfFile.name.replace(/\.pdf$/i, '') + '-signed.pdf');
+            $('#sgSt', root).textContent = 'Done! Signed PDF downloaded.';
+          } catch (e) { $('#sgSt', root).textContent = `Error: ${e.message}`; }
+        };
+      }
+    },
+    {
+      id: 'image-crop',
+      name: 'Image Cropper',
+      icon: '✂️',
+      category: 'QR, OCR & Media',
+      keywords: 'image crop resize aspect square png jpg',
+      desc: 'Crop images to 1:1 square, 16:9, 4:3, or custom pixel bounds locally.',
+      render: (root) => {
+        root.innerHTML = `
+          <div class="panel">
+            <input type="file" id="crpFile" accept="image/*" />
+            <div class="grid-3" style="margin:12px 0">
+              <div><label class="field-label">Preset</label>
+                <select id="crpPreset">
+                  <option value="1:1">1:1 Square</option>
+                  <option value="16:9">16:9 Widescreen</option>
+                  <option value="4:3">4:3 Standard</option>
+                  <option value="9:16">9:16 Portrait</option>
+                </select>
+              </div>
+              <div><label class="field-label">Zoom / Scale (<span id="crpScaleV">100</span>%)</label><input id="crpScale" type="range" min="40" max="100" value="100" /></div>
+              <div style="display:flex;align-items:end"><button class="btn btn-primary btn-sm" id="crpDl" style="width:100%;justify-content:center">Download Cropped PNG</button></div>
+            </div>
+            <canvas id="crpCan" style="max-width:100%;border:1px solid var(--border);border-radius:8px;display:block;margin:0 auto"></canvas>
+          </div>`;
+        let img = null;
+        const c = $('#crpCan', root);
+        const draw = () => {
+          if (!img) return;
+          const [rw, rh] = $('#crpPreset', root).value.split(':').map(Number);
+          const scale = (+$('#crpScale', root).value || 100) / 100;
+          $('#crpScaleV', root).textContent = Math.round(scale * 100);
+          let cw = img.width, ch = Math.round((cw * rh) / rw);
+          if (ch > img.height) { ch = img.height; cw = Math.round((ch * rw) / rh); }
+          cw = Math.round(cw * scale);
+          ch = Math.round(ch * scale);
+          const sx = Math.round((img.width - cw) / 2);
+          const sy = Math.round((img.height - ch) / 2);
+          c.width = cw; c.height = ch;
+          c.getContext('2d').drawImage(img, sx, sy, cw, ch, 0, 0, cw, ch);
+        };
+        $('#crpFile', root).onchange = (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          img = new Image();
+          img.onload = draw;
+          img.src = URL.createObjectURL(f);
+        };
+        $('#crpPreset', root).onchange = draw;
+        $('#crpScale', root).oninput = draw;
+        $('#crpDl', root).onclick = () => c.toBlob((b) => b && downloadBlob(b, 'cropped.png'));
+      }
     }
   ];
 })();
