@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;640+0&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
@@ -92,9 +92,12 @@
               <strong>Drop anything</strong>
               <span class="drop-sub">We detect your file locally and open matching free tools.</span>
               <div class="drop-types">
-                <span>Image</span><span>PDF</span><span>CSV</span><span>JSON</span><span>ZIP</span><span>Text</span>
+                <span>Image</span><span>PDF</span><span>CSV</span><span>JSON</span><span>ZIP</span><span>Text</span><span>SVG</span><span>Audio</span>
               </div>
-              <span class="btn btn-dark btn-sm" style="margin-top:8px">Choose file</span>
+              <div class="row" style="margin-top:8px;justify-content:center">
+                <span class="btn btn-dark btn-sm">Choose file</span>
+                <span style="font-size:12.5px;color:var(--ink-3)">or paste <kbd>Ctrl V</kbd></span>
+              </div>
               <span class="drop-note"><span class="dot-green">●</span> 0 bytes uploaded — runs on this device</span>
               <input id="dropAnythingInput" type="file" hidden />
             </label>
@@ -270,15 +273,15 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="firebase-config.js?v=14"></script>
-  <script src="tools-extra.js?v=14"></script>
-  <script src="tools-more.js?v=14"></script>
-  <script src="tools-jelly.js?v=14"></script>
-  <script src="tools-catalog.js?v=14"></script>
-  <script src="tools-pack.js?v=14"></script>
-  <script src="tools-images.js?v=14"></script>
-  <script src="tools-500.js?v=14"></script>
-  <script src="tools-engines.js?v=14"></script>
-  <script src="app.js?v=14"></script>
+  <script src="firebase-config.js?v=15"></script>
+  <script src="tools-extra.js?v=15"></script>
+  <script src="tools-more.js?v=15"></script>
+  <script src="tools-jelly.js?v=15"></script>
+  <script src="tools-catalog.js?v=15"></script>
+  <script src="tools-pack.js?v=15"></script>
+  <script src="tools-images.js?v=15"></script>
+  <script src="tools-500.js?v=15"></script>
+  <script src="tools-engines.js?v=15"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

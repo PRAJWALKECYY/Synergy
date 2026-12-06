@@ -1308,16 +1308,20 @@
   }
 
   function renderMiniLists() {
+    const miniPill = (t) => {
+      const m = CAT_META[t.category] || { color: 'var(--blue)' };
+      return `<button class="qa-pill" data-jump="${t.id}"><span class="qa-dot" style="background:${m.color}"></span>${esc(t.name)}</button>`;
+    };
     const recEl = $('#recentList');
-    const recTools = recentIds.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean).slice(0, 6);
+    const recTools = recentIds.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean).slice(0, 3);
     recEl.innerHTML = recTools.length
-      ? `<div class="mini-chips">${recTools.map((t) => `<button class="qa-pill" data-jump="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div>`
+      ? `<div class="mini-chips">${recTools.map(miniPill).join('')}</div>`
       : `<p class="mini-empty">Tools you open appear here automatically. Everything stays in your browser.</p>`;
 
     const favEl = $('#favList');
-    const favTools = pins.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean);
+    const favTools = pins.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean).slice(0, 3);
     favEl.innerHTML = favTools.length
-      ? `<div class="mini-chips">${favTools.map((t) => `<button class="qa-pill" data-jump="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div>`
+      ? `<div class="mini-chips">${favTools.map(miniPill).join('')}</div>`
       : `<p class="mini-empty">Star any tool from its header bar to pin it to your sidebar and dashboard.</p>`;
 
     [recEl, favEl].forEach((el) => el.querySelectorAll('[data-jump]').forEach((b) => { b.onclick = () => openTool(b.dataset.jump); }));
@@ -1479,6 +1483,18 @@
     dropAny.ondragover = (e) => { e.preventDefault(); dropAny.classList.add('dragover'); };
     dropAny.ondragleave = () => dropAny.classList.remove('dragover');
     dropAny.ondrop = (e) => { e.preventDefault(); dropAny.classList.remove('dragover'); handleDroppedFile(e.dataTransfer.files[0]); };
+    document.addEventListener('paste', (e) => {
+      if (activeToolId || !$('#dashboardView') || $('#dashboardView').classList.contains('hidden')) return;
+      if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      const f = e.clipboardData?.files?.[0];
+      if (f) return handleDroppedFile(f);
+      const txt = e.clipboardData?.getData('text')?.trim();
+      if (!txt) return;
+      if (txt.startsWith('{') || txt.startsWith('[')) openTool('json-formatter');
+      else if (/^https?:\/\//i.test(txt)) openTool('url-encoder');
+      else openTool('word-counter');
+      toast('Pasted content detected');
+    });
   }
 
   // --- Command Palette (Ctrl+K) ---
