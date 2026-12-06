@@ -454,6 +454,209 @@
           c.toBlob((b) => b && dlBlob(b, 'frame.png'));
         };
       }
+    },
+    // --- Additional JellyKit Tools (13) ---
+    {
+      id: 'image-watermark', name: 'Image Text Watermark', icon: '💧', category: 'Images',
+      keywords: 'image watermark text stamp png jpg',
+      desc: 'Stamp custom text watermarks onto any image locally.',
+      render: (root) => {
+        root.innerHTML = `
+          <div class="panel">
+            <input type="file" id="iwFile" accept="image/*" />
+            <div class="grid-2" style="margin:12px 0">
+              <div><label class="field-label">Watermark Text</label><input id="iwTxt" type="text" value="© Synergy" /></div>
+              <div style="display:flex;align-items:end"><button class="btn btn-primary btn-sm" id="iwDl">Download PNG</button></div>
+            </div>
+            <canvas id="iwCan" style="max-width:100%;border:1px solid var(--edge);border-radius:8px"></canvas>
+          </div>`;
+        let img = null; const c = $('#iwCan', root);
+        const draw = () => {
+          if (!img) return;
+          c.width = img.width; c.height = img.height;
+          const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+          ctx.font = `bold ${Math.max(18, Math.round(img.width / 18))}px sans-serif`;
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.textAlign = 'right';
+          ctx.fillText($('#iwTxt', root).value, img.width - 20, img.height - 20);
+        };
+        $('#iwFile', root).onchange = (e) => { const f = e.target.files[0]; if (!f) return; img = new Image(); img.onload = draw; img.src = URL.createObjectURL(f); };
+        $('#iwTxt', root).oninput = draw;
+        $('#iwDl', root).onclick = () => c.toBlob((b) => b && dlBlob(b, 'watermarked.png'));
+      }
+    },
+    {
+      id: 'json-sort', name: 'JSON Key Sorter', icon: '🔤', category: 'Data',
+      keywords: 'json sort keys alphabetical format',
+      desc: 'Recursively sort all JSON object keys alphabetically.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><textarea id="jsIn" class="mono" rows="5">{"z":1,"a":{"d":4,"b":2}}</textarea><div id="jsOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const sortObj = (v) => Array.isArray(v) ? v.map(sortObj) : (v && typeof v === 'object') ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortObj(v[k])])) : v;
+        const upd = () => { try { $('#jsOut', root).textContent = JSON.stringify(sortObj(JSON.parse($('#jsIn', root).value)), null, 2); } catch (e) { $('#jsOut', root).textContent = e.message; } };
+        $('#jsIn', root).oninput = upd; upd();
+      }
+    },
+    {
+      id: 'xml-json', name: 'XML → JSON Converter', icon: '🔀', category: 'Data',
+      keywords: 'xml json convert parse',
+      desc: 'Parse XML markup into structured JSON locally using DOMParser.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><textarea id="xjIn" class="mono" rows="5"><user id="1"><name>Alex</name><role>Admin</role></user></textarea><div id="xjOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const nodeToObj = (n) => {
+          if (n.nodeType === 3) return n.nodeValue.trim();
+          const obj = {};
+          for (const a of n.attributes || []) obj['@' + a.name] = a.value;
+          for (const c of n.childNodes) {
+            if (c.nodeType === 3 && !c.nodeValue.trim()) continue;
+            const val = nodeToObj(c);
+            if (c.nodeType === 3) return val;
+            obj[c.nodeName] = obj[c.nodeName] ? [].concat(obj[c.nodeName], val) : val;
+          }
+          return obj;
+        };
+        const upd = () => {
+          const doc = new DOMParser().parseFromString($('#xjIn', root).value, 'text/xml');
+          $('#xjOut', root).textContent = JSON.stringify({ [doc.documentElement.nodeName]: nodeToObj(doc.documentElement) }, null, 2);
+        };
+        $('#xjIn', root).oninput = upd; upd();
+      }
+    },
+    {
+      id: 'semver-check', name: 'SemVer Version Comparator', icon: '🏷️', category: 'Developer',
+      keywords: 'semver version compare npm',
+      desc: 'Compare two semantic versions (e.g. 2.1.0 vs 2.10.0) cleanly.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><div class="grid-2"><div><label class="field-label">Version A</label><input id="svA" type="text" class="mono" value="1.10.2" /></div><div><label class="field-label">Version B</label><input id="svB" type="text" class="mono" value="1.2.9" /></div></div><div id="svOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const parse = (s) => s.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+        const upd = () => {
+          const a = parse($('#svA', root).value), b = parse( $('#svB', root).value );
+          let cmp = 0; for (let i = 0; i < 3; i++) { if ((a[i]||0) !== (b[i]||0)) { cmp = (a[i]||0) > (b[i]||0) ? 1 : -1; break; } }
+          $('#svOut', root).textContent = cmp === 0 ? 'Equal (A == B)' : cmp > 0 ? 'Version A is newer (A > B)' : 'Version B is newer (A < B)';
+        };
+        $('#svA', root).oninput = upd; $('#svB', root).oninput = upd; upd();
+      }
+    },
+    {
+      id: 'fancy-text', name: 'Fancy Unicode Text Generator', icon: '✨', category: 'Text',
+      keywords: 'fancy font unicode bold italic social text',
+      desc: 'Convert plain text into bold, italic, and monospace Unicode characters.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><input id="ftIn" type="text" value="Hello Synergy" /><div id="ftOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const mapRange = (s, uStart, lStart) => [...s].map((c) => {
+          const code = c.charCodeAt(0);
+          if (code >= 65 && code <= 90) return String.fromCodePoint(uStart + code - 65);
+          if (code >= 97 && code <= 122) return String.fromCodePoint(lStart + code - 97);
+          return c;
+        }).join('');
+        const upd = () => {
+          const v = $('#ftIn', root).value;
+          $('#ftOut', root).textContent = `Bold:      ${mapRange(v, 0x1D400, 0x1D41A)}\nItalic:    ${mapRange(v, 0x1D434, 0x1D44E)}\nMonospace: ${mapRange(v, 0x1D670, 0x1D68A)}`;
+        };
+        $('#ftIn', root).oninput = upd; upd();
+      }
+    },
+    {
+      id: 'line-stats', name: 'Text Line & Byte Counter', icon: '📏', category: 'Text',
+      keywords: 'lines bytes utf8 count text',
+      desc: 'Count total lines, non-empty lines, longest line, and exact UTF-8 byte size.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><textarea id="lsIn" rows="5">First line\nSecond longer line\n\nFourth</textarea><div id="lsOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const upd = () => {
+          const v = $('#lsIn', root).value, lines = v.split(/\r?\n/);
+          $('#lsOut', root).textContent = `Lines: ${lines.length} | Non-empty: ${lines.filter((l) => l.trim()).length}\nUTF-8 Bytes: ${new TextEncoder().encode(v).length}\nMax Line Length: ${Math.max(0, ...lines.map((l) => l.length))}`;
+        };
+        $('#lsIn', root).oninput = upd; upd();
+      }
+    },
+    {
+      id: 'svg-min', name: 'SVG Optimizer & Minifier', icon: '✒️', category: 'Design',
+      keywords: 'svg minify optimize clean',
+      desc: 'Strip comments, metadata, and redundant whitespace from SVG markup.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><textarea id="smIn" class="mono" rows="5"><!-- icon -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">\n  <circle cx="12" cy="12" r="10" />\n</svg></textarea><div id="smOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const upd = () => { $('#smOut', root).textContent = $('#smIn', root).value.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/>\s+</g, '><').trim(); };
+        $('#smIn', root).oninput = upd; upd();
+      }
+    },
+    {
+      id: 'border-radius', name: 'CSS Border-Radius Builder', icon: '⬜', category: 'Design',
+      keywords: 'css border radius corners generator',
+      desc: 'Adjust 4 corner radii visually and copy the CSS rule.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><div class="grid-2"><input id="br1" type="range" min="0" max="60" value="16" /><input id="br2" type="range" min="0" max="60" value="16" /><input id="br3" type="range" min="0" max="60" value="16" /><input id="br4" type="range" min="0" max="60" value="16" /></div><div id="brBox" style="width:140px;height:80px;margin:20px auto;background:var(--accent)"></div><div id="brOut" class="output-box"></div></div>`;
+        const upd = () => { const v = `${$('#br1', root).value}px ${$('#br2', root).value}px ${$('#br3', root).value}px ${$('#br4', root).value}px`; $('#brBox', root).style.borderRadius = v; $('#brOut', root).textContent = `border-radius: ${v};`; };
+        ['#br1','#br2','#br3','#br4'].forEach((s) => $(s, root).oninput = upd); upd();
+      }
+    },
+    {
+      id: 'random-num', name: 'Random Number & PIN Generator', icon: '🎲', category: 'Utilities',
+      keywords: 'random number pin range crypto',
+      desc: 'Generate cryptographically random numbers or numeric PINs.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><div class="grid-3"><div><label class="field-label">Min</label><input id="rnMin" type="number" value="1" /></div><div><label class="field-label">Max</label><input id="rnMax" type="number" value="100" /></div><div style="display:flex;align-items:end"><button class="btn btn-primary btn-sm" id="rnGo" style="width:100%;justify-content:center">Generate</button></div></div><div id="rnOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const go = () => {
+          const min = +$('#rnMin', root).value || 0, max = +$('#rnMax', root).value || 100;
+          const r = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+          $('#rnOut', root).textContent = String(Math.floor(r * (max - min + 1)) + min);
+        };
+        $('#rnGo', root).onclick = go; go();
+      }
+    },
+    {
+      id: 'stopwatch', name: 'Stopwatch & Lap Timer', icon: '⏱️', category: 'Utilities',
+      keywords: 'stopwatch timer lap split',
+      desc: 'Precision browser stopwatch with lap split recording.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><div class="timer-display" id="swD">00:00.00</div><div class="row" style="justify-content:center;margin-bottom:12px"><button class="btn btn-primary btn-sm" id="swS">Start</button><button class="btn btn-sm" id="swL">Lap</button><button class="btn btn-sm" id="swR">Reset</button></div><div id="swO" class="output-box"></div></div>`;
+        let run = false, el = 0, last = 0, raf = null, laps = [];
+        const fmt = (ms) => `${String(Math.floor(ms/60000)).padStart(2,'0')}:${String(Math.floor((ms%60000)/1000)).padStart(2,'0')}.${String(Math.floor((ms%1000)/10)).padStart(2,'0')}`;
+        const tick = (now) => { if (!run || !document.body.contains(root)) return; el += now - last; last = now; $('#swD', root).textContent = fmt(el); raf = requestAnimationFrame(tick); };
+        $('#swS', root).onclick = () => { run = !run; $('#swS', root).textContent = run ? 'Pause' : 'Resume'; if (run) { last = performance.now(); raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); };
+        $('#swL', root).onclick = () => { laps.unshift(`Lap ${laps.length+1}: ${fmt(el)}`); $('#swO', root).textContent = laps.join('\n'); };
+        $('#swR', root).onclick = () => { run = false; el = 0; laps = []; $('#swS', root).textContent = 'Start'; $('#swD', root).textContent = '00:00.00'; $('#swO', root).textContent = ''; };
+      }
+    },
+    {
+      id: 'hashtag-gen', name: 'Hashtag Formatter & Cleaner', icon: '#️⃣', category: 'Social',
+      keywords: 'hashtag social instagram tiktok cleaner',
+      desc: 'Turn comma/space-separated keywords into clean deduplicated #hashtags.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><input id="htIn" type="text" value="webdev, javascript, design, webdev, tools" /><div id="htOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const upd = () => {
+          const tags = [...new Set($('#htIn', root).value.split(/[\s,]+/).filter(Boolean).map((w) => '#' + w.replace(/[^a-zA-Z0-9_]/g, '')))];
+          $('#htOut', root).textContent = tags.join(' ');
+        };
+        $('#htIn', root).oninput = upd; upd();
+      }
+    },
+    {
+      id: 'social-limits', name: 'Social Character Limit Checker', icon: '📏', category: 'Social',
+      keywords: 'twitter x instagram linkedin youtube character limit',
+      desc: 'Check post length against X/Twitter, Instagram, LinkedIn, and YouTube limits.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><textarea id="slIn" rows="4">Launching Synergy — 80 free browser-local tools with zero uploads!</textarea><div id="slOut" class="output-box" style="margin-top:12px"></div></div>`;
+        const upd = () => {
+          const n = $('#slIn', root).value.length;
+          $('#slOut', root).textContent = `Characters: ${n}\n\nX / Twitter (280):   ${280 - n} left\nYouTube Title (100): ${100 - n} left\nInstagram (2200):    ${2200 - n} left\nLinkedIn (3000):     ${3000 - n} left`;
+        };
+        $('#slIn', root).oninput = upd; upd();
+      }
+    },
+    {
+      id: 'pdf-info', name: 'PDF Metadata & Page Counter', icon: 'ℹ️', category: 'PDF',
+      keywords: 'pdf info pages metadata size',
+      desc: 'Inspect page count, title, author, and dimensions of any local PDF.',
+      render: (root) => {
+        root.innerHTML = `<div class="panel"><input type="file" id="piFile" accept="application/pdf" /><div id="piOut" class="output-box" style="margin-top:12px">Select a PDF to inspect...</div></div>`;
+        $('#piFile', root).onchange = async (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+          if (!window.PDFLib) await new Promise((r) => { s.onload = r; document.head.appendChild(s); });
+          const doc = await window.PDFLib.PDFDocument.load(await f.arrayBuffer());
+          const p0 = doc.getPage(0)?.getSize();
+          $('#piOut', root).textContent = `File: ${f.name} (${(f.size/1024).toFixed(1)} KB)\nPages: ${doc.getPageCount()}\nFirst Page: ${p0 ? `${Math.round(p0.width)} × ${Math.round(p0.height)} pt` : 'N/A'}\nTitle: ${doc.getTitle() || '—'}\nAuthor: ${doc.getAuthor() || '—'}`;
+        };
+      }
     }
   ];
 })();
