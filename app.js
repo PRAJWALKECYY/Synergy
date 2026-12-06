@@ -1540,17 +1540,21 @@
   $('#viewFavAll').onclick = () => openCatalog('Favorites');
   $('#browseAllBtn').onclick = () => openCatalog('All');
   $('#sbAllToolsBtn').onclick = () => openCatalog('All');
-  $('#whyLocalBtn').onclick = () => toast('All 51 tools run 100% locally in your browser — 0 bytes are uploaded to any server.');
+  $('#whyLocalBtn').onclick = () => toast(`All ${TOOLS.length} tools run 100% locally in your browser — 0 bytes are uploaded to any server.`);
 
   $('#cmdOpenBtn').onclick = openCmd;
   $('#cmdModal').onclick = (e) => { if (e.target.id === 'cmdModal') closeCmd(); };
   $('#cmdInput').addEventListener('input', (e) => renderCmdResults(e.target.value));
 
-  $('#sidebarSearch').addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
+  const runLiveSearch = (val) => {
+    const q = val.trim().toLowerCase();
     if (!q) return renderHome();
-    openCatalog(`Search: "${e.target.value}"`, TOOLS.filter((t) => `${t.name} ${t.category} ${t.keywords} ${t.desc}`.toLowerCase().includes(q)));
-  });
+    openCatalog(`Search: "${val}"`, TOOLS.filter((t) => `${t.name} ${t.category} ${t.keywords} ${t.desc}`.toLowerCase().includes(q)));
+  };
+  $('#sidebarSearch').addEventListener('input', (e) => runLiveSearch(e.target.value));
+  const mobSearch = $('#mobileSearch');
+  if (mobSearch) mobSearch.addEventListener('input', (e) => runLiveSearch(e.target.value));
+  document.querySelector('.mobile-brand-pill')?.addEventListener('click', renderHome);
 
   document.querySelectorAll('.qa-pill[data-jump]').forEach((b) => {
     b.onclick = () => openTool(b.dataset.jump);

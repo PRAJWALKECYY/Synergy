@@ -62,7 +62,7 @@ html, body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   min-height: 100%;
@@ -75,7 +75,7 @@ html, body {
 /* App Shell */
 .jk-shell {
   display: grid;
-  grid-template-columns: 264px 1fr;
+  grid-template-columns: 276px 1fr;
   min-height: 100vh;
 }
 
@@ -307,8 +307,8 @@ kbd {
 
 /* Main Content */
 .jk-content {
-  padding: 36px 40px 72px;
-  max-width: 1280px;
+  padding: 40px 52px 80px;
+  max-width: 1400px;
   width: 100%;
   margin: 0 auto;
 }
@@ -317,16 +317,16 @@ kbd {
 .jk-hero-grid {
   display: grid;
   grid-template-columns: 1.18fr 0.92fr;
-  gap: 28px;
+  gap: 34px;
   align-items: stretch;
-  margin-bottom: 28px;
+  margin-bottom: 34px;
 }
 
-.hero-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.hero-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .hero-badge {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 4px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--edge);
@@ -335,9 +335,9 @@ kbd {
 .dot-green { color: var(--success); }
 
 .hero-title {
-  margin: 8px 0 14px;
-  font-size: clamp(34px, 4vw, 46px);
-  line-height: 1.08;
+  margin: 8px 0 16px;
+  font-size: clamp(38px, 4.4vw, 54px);
+  line-height: 1.07;
   letter-spacing: -0.03em;
   font-weight: 800;
 }
@@ -350,8 +350,8 @@ mark.hero-hl {
 }
 
 .hero-sub {
-  margin: 0 0 20px;
-  font-size: 16px;
+  margin: 0 0 22px;
+  font-size: 17.5px;
   color: var(--ink-2);
   max-width: 54ch;
 }
@@ -768,3 +768,82 @@ details.fb-setup summary { cursor: pointer; font-size: 0.84rem; font-weight: 600
 .studio-spec-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 14px; }
 .studio-spec-table th, .studio-spec-table td { padding: 9px 12px; border-bottom: 1px solid var(--edge); text-align: left; }
 .studio-spec-table th { background: var(--paper-2); font-weight: 600; font-size: 12.5px; color: var(--ink-2); }
+
+/* Mobile Search Bar & Dedicated Phone UI */
+.mobile-brand-pill {
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-search-bar {
+  position: relative;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--paper);
+}
+.mobile-search-bar .search-icon {
+  position: absolute;
+  left: 26px;
+  top: 20px;
+  color: var(--ink-3);
+  font-size: 16px;
+  pointer-events: none;
+}
+.mobile-search-bar input {
+  width: 100%;
+  padding: 10px 14px 10px 36px;
+  border-radius: 10px;
+  border: 1px solid var(--edge-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px; /* Prevents iOS Safari zoom on focus */
+  outline: none;
+}
+
+@media (max-width: 960px) {
+  .jk-content { padding: 26px 24px 56px; }
+  .cat-grid { grid-template-columns: repeat(2, 1fr); }
+  .jk-hero-grid { grid-template-columns: 1fr; gap: 20px; }
+}
+
+@media (max-width: 840px) {
+  .jk-shell { grid-template-columns: 1fr; }
+  .mobile-only { display: inline-flex; }
+  .mobile-search-bar.mobile-only { display: block; }
+  .topbar-crumb, .cmd-trigger, .free-pill { display: none; }
+  .jk-topbar { height: 54px; padding: 0 14px; }
+  .jk-sidebar { position: fixed; left: -290px; top: 0; width: 276px; transition: left 0.22s ease; }
+  .jk-sidebar.open { left: 0; box-shadow: var(--sh-lg); }
+  .jk-content { padding: 18px 14px 56px; }
+  .icon-btn { width: 40px; height: 40px; font-size: 1.1rem; }
+  .btn { min-height: 42px; padding: 8px 14px; font-size: 14px; }
+  .btn-sm { min-height: 38px; font-size: 13px; }
+  textarea, input[type="text"], input[type="number"], input[type="date"], input[type="datetime-local"], select {
+    font-size: 16px;
+    padding: 11px 12px;
+  }
+  .quick-actions-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .quick-actions-row::-webkit-scrollbar { display: none; }
+  .qa-pill { white-space: nowrap; flex-shrink: 0; }
+  .studio-head { flex-direction: column; align-items: stretch; }
+  .studio-info-card { padding: 16px; overflow-x: auto; }
+}
+
+@media (max-width: 540px) {
+  .hero-title { font-size: 30px; }
+  .hero-sub { font-size: 15px; }
+  .jk-hero-left .row { flex-direction: column; align-items: stretch; }
+  .jk-hero-left .btn { width: 100%; justify-content: center; }
+  .cat-grid, .card-grid, .grid-2, .grid-3, .jk-info-grid { grid-template-columns: 1fr; }
+  .panel { padding: 16px 14px; }
+}

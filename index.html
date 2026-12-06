@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;640+0&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
@@ -51,6 +51,7 @@
       <header class="jk-topbar">
         <div class="topbar-left">
           <button id="menuToggle" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
+          <span class="mobile-only mobile-brand-pill">⚡ SYNERGY</span>
           <span id="topbarBreadcrumb" class="topbar-crumb">Dashboard</span>
         </div>
         <div class="topbar-right">
@@ -62,6 +63,11 @@
           <button id="themeToggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle theme">◐</button>
         </div>
       </header>
+
+      <div class="mobile-search-bar mobile-only">
+        <span class="search-icon">⌕</span>
+        <input id="mobileSearch" type="search" placeholder="Search 640+ tools (pdf, qr, image, json)…" autocomplete="off" />
+      </div>
 
       <main class="jk-content">
         <!-- Dashboard Home View -->
@@ -273,15 +279,15 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="firebase-config.js?v=15"></script>
-  <script src="tools-extra.js?v=15"></script>
-  <script src="tools-more.js?v=15"></script>
-  <script src="tools-jelly.js?v=15"></script>
-  <script src="tools-catalog.js?v=15"></script>
-  <script src="tools-pack.js?v=15"></script>
-  <script src="tools-images.js?v=15"></script>
-  <script src="tools-500.js?v=15"></script>
-  <script src="tools-engines.js?v=15"></script>
-  <script src="app.js?v=15"></script>
+  <script src="firebase-config.js?v=16"></script>
+  <script src="tools-extra.js?v=16"></script>
+  <script src="tools-more.js?v=16"></script>
+  <script src="tools-jelly.js?v=16"></script>
+  <script src="tools-catalog.js?v=16"></script>
+  <script src="tools-pack.js?v=16"></script>
+  <script src="tools-images.js?v=16"></script>
+  <script src="tools-500.js?v=16"></script>
+  <script src="tools-engines.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>
