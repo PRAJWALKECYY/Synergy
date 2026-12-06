@@ -62,8 +62,8 @@ html, body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   min-height: 100%;
 }
@@ -75,7 +75,7 @@ html, body {
 /* App Shell */
 .jk-shell {
   display: grid;
-  grid-template-columns: 248px 1fr;
+  grid-template-columns: 264px 1fr;
   min-height: 100vh;
 }
 
@@ -307,8 +307,8 @@ kbd {
 
 /* Main Content */
 .jk-content {
-  padding: 28px 32px 64px;
-  max-width: 1180px;
+  padding: 36px 40px 72px;
+  max-width: 1280px;
   width: 100%;
   margin: 0 auto;
 }
@@ -316,17 +316,17 @@ kbd {
 /* Hero Grid (Left Info + Right Drop Anything) */
 .jk-hero-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.95fr;
-  gap: 28px;
+  grid-template-columns: 1.18fr 0.92fr;
+  gap: 32px;
   align-items: stretch;
-  margin-bottom: 32px;
+  margin-bottom: 36px;
 }
 
 .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .hero-badge {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--edge);
@@ -335,9 +335,9 @@ kbd {
 .dot-green { color: var(--success); }
 
 .hero-title {
-  margin: 12px 0 16px;
-  font-size: clamp(32px, 4.2vw, 48px);
-  line-height: 1.08;
+  margin: 12px 0 18px;
+  font-size: clamp(36px, 4.5vw, 52px);
+  line-height: 1.07;
   letter-spacing: -0.03em;
   font-weight: 800;
 }
@@ -345,13 +345,13 @@ kbd {
 mark.hero-hl {
   background: var(--yellow);
   color: var(--on-cat);
-  padding: 0 6px;
-  border-radius: 4px;
+  padding: 0 7px;
+  border-radius: 5px;
 }
 
 .hero-sub {
-  margin: 0 0 22px;
-  font-size: 16.5px;
+  margin: 0 0 24px;
+  font-size: 17.5px;
   color: var(--ink-2);
   max-width: 56ch;
 }
@@ -643,4 +643,43 @@ details.fb-setup summary { cursor: pointer; font-size: 0.84rem; font-weight: 600
   .jk-sidebar.open { left: 0; box-shadow: var(--sh-lg); }
   .jk-content { padding: 20px 16px 48px; }
   .grid-2, .grid-3, .cat-grid { grid-template-columns: 1fr; }
+}
+
+/* JellyKit Extra Info: Why Local, FAQ & Category Footer */
+.jk-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.jk-info-card {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  box-shadow: var(--sh-sm);
+}
+.jk-info-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; }
+.jk-info-card p { margin: 0; font-size: 13.5px; color: var(--ink-3); }
+
+.jk-faq { display: flex; flex-direction: column; gap: 8px; }
+.jk-faq details {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  padding: 13px 18px;
+  box-shadow: var(--sh-sm);
+}
+.jk-faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+.jk-faq p { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-3); }
+
+.jk-footer-bar {
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 1px solid var(--edge);
+}
+.jk-footer-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.jk-footer-note { font-size: 12.5px; color: var(--ink-3); }
+
+@media (max-width: 900px) {
+  .jk-info-grid { grid-template-columns: 1fr; }
 }

@@ -1198,7 +1198,7 @@
     'audio-tts': 'Media', 'tone-gen': 'Media', 'video-frame': 'Media'
   };
 
-  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...(window.JELLY_TOOLS || []), ...(window.CATALOG_TOOLS || []), ...CORE_TOOLS].map((t) => ({
+  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...(window.JELLY_TOOLS || []), ...(window.CATALOG_TOOLS || []), ...(window.PACK_TOOLS || []), ...CORE_TOOLS].map((t) => ({
     ...t,
     category: CAT_REMAP[t.id] || t.category
   }));
@@ -1274,6 +1274,12 @@
     grid.querySelectorAll('.cat-card').forEach((c) => {
       c.onclick = () => openCatalog(c.dataset.cat);
     });
+
+    const fPills = $('#footerCatPills');
+    if (fPills) {
+      fPills.innerHTML = [...cats.entries()].map(([cat, items]) => `<button class="qa-pill" data-fcat="${esc(cat)}">${esc(cat)} (${items.length})</button>`).join('');
+      fPills.querySelectorAll('[data-fcat]').forEach((b) => { b.onclick = () => openCatalog(b.dataset.fcat); });
+    }
   }
 
   function renderMiniLists() {
