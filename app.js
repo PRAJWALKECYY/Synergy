@@ -1198,7 +1198,7 @@
     'audio-tts': 'Media', 'tone-gen': 'Media', 'video-frame': 'Media'
   };
 
-  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...(window.JELLY_TOOLS || []), ...CORE_TOOLS].map((t) => ({
+  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...(window.JELLY_TOOLS || []), ...(window.CATALOG_TOOLS || []), ...CORE_TOOLS].map((t) => ({
     ...t,
     category: CAT_REMAP[t.id] || t.category
   }));
