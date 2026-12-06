@@ -1185,9 +1185,20 @@
 
   const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...CORE_TOOLS];
 
-  let activeCategory = 'All';
+  const STORAGE_RECENT = 'synergy_recent';
+  let recentIds = JSON.parse(localStorage.getItem(STORAGE_RECENT) || '[]');
+  let activeCategory = null;
 
-  // --- Navigation & Rendering ---
+  const CAT_META = {
+    'PDF & Documents': { num: '01', color: 'var(--coral)', desc: 'Merge, split, sign, rotate, watermark, convert PDFs to Word/Images, and build invoices.' },
+    'QR, OCR & Media': { num: '02', color: 'var(--acid)', desc: 'Compress, crop, rotate images, strip EXIF, generate QR/Barcodes, OCR, and record audio.' },
+    'Developer & Data': { num: '03', color: 'var(--blue)', desc: 'Format JSON, test regex, diff text, convert Excel/CSV/YAML, mock data, cron, CIDR, and ZIP.' },
+    'Text & Writing': { num: '04', color: 'var(--yellow)', desc: 'Count words, convert cases/slugs, clean & deduplicate lines, find/replace, and Markdown.' },
+    'Security & Encoding': { num: '05', color: 'var(--acid)', desc: 'Password generator & Firebase Vault, UUIDs, Base64, SHA-256 hashes, and JWT decoder.' },
+    'Time & Converters': { num: '06', color: 'var(--blue)', desc: 'Unix timestamps, world clocks, unit/base converters, loans/EMI, percentages, and date diff.' },
+    'Design & Everyday': { num: '07', color: 'var(--coral)', desc: 'WCAG color contrast, CSS gradients, favicons, aspect ratio, PX↔REM, and Pomodoro.' }
+  };
+
   function getCategories(list) {
     const map = new Map();
     list.forEach((t) => {
@@ -1197,34 +1208,73 @@
     return map;
   }
 
-  function filterTools() {
-    const q = searchQuery.trim().toLowerCase();
-    return q
-      ? TOOLS.filter((t) => `${t.name} ${t.category} ${t.keywords} ${t.desc}`.toLowerCase().includes(q))
-      : TOOLS;
+  function closeDrawer() {
+    $('#sidebar').classList.remove('open');
+    $('#drawerBackdrop').classList.add('hidden');
   }
 
-  function renderCategoryBar() {
-    const bar = $('#categoryBar');
-    const cats = ['All', ...(pins.length ? ['Pinned'] : []), ...getCategories(TOOLS).keys()];
-    bar.innerHTML = cats.map((c) => {
-      const count = c === 'All' ? TOOLS.length : c === 'Pinned' ? pins.length : getCategories(TOOLS).get(c)?.length || 0;
-      return `<button class="cat-pill ${activeCategory === c ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)} (${count})</button>`;
+  function renderSidebarCats() {
+    const nav = $('#sbCategories');
+    const cats = getCategories(TOOLS);
+    nav.innerHTML = [...cats.entries()].map(([cat, items]) => {
+      const m = CAT_META[cat] || { num: '00', color: 'var(--blue)' };
+      const act = activeCategory === cat ? 'active' : '';
+      return `
+        <button class="sb-cat-btn ${act}" data-cat="${esc(cat)}">
+          <span class="sb-cat-left">
+            <span class="cat-num" style="background:${m.color}">${m.num}</span>
+            <span>${esc(cat.split(' ')[0])}</span>
+          </span>
+          <span class="sb-cat-right">${items.length} ›</span>
+        </button>`;
     }).join('');
-    bar.querySelectorAll('.cat-pill').forEach((b) => {
-      b.onclick = () => {
-        activeCategory = b.dataset.cat;
-        renderHomeGrid();
-        renderCategoryBar();
-      };
+    nav.querySelectorAll('.sb-cat-btn').forEach((b) => {
+      b.onclick = () => openCatalog(b.dataset.cat);
     });
   }
 
+  function renderCatGrid() {
+    const grid = $('#catGrid');
+    const cats = getCategories(TOOLS);
+    grid.innerHTML = [...cats.entries()].map(([cat, items]) => {
+      const m = CAT_META[cat] || { num: '00', color: 'var(--blue)', desc: '' };
+      return `
+        <button class="cat-card" data-cat="${esc(cat)}">
+          <div class="cat-card-top">
+            <span class="cat-num" style="background:${m.color}">${m.num}</span>
+            <span class="sec-meta">${items.length} free tools</span>
+          </div>
+          <div class="cat-card-title">${esc(cat)}</div>
+          <p class="cat-card-desc">${esc(m.desc)}</p>
+        </button>`;
+    }).join('');
+    grid.querySelectorAll('.cat-card').forEach((c) => {
+      c.onclick = () => openCatalog(c.dataset.cat);
+    });
+  }
+
+  function renderMiniLists() {
+    const recEl = $('#recentList');
+    const recTools = recentIds.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean).slice(0, 6);
+    recEl.innerHTML = recTools.length
+      ? `<div class="mini-chips">${recTools.map((t) => `<button class="qa-pill" data-jump="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div>`
+      : `<p class="mini-empty">Tools you open appear here automatically. Everything stays in your browser.</p>`;
+
+    const favEl = $('#favList');
+    const favTools = pins.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean);
+    favEl.innerHTML = favTools.length
+      ? `<div class="mini-chips">${favTools.map((t) => `<button class="qa-pill" data-jump="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div>`
+      : `<p class="mini-empty">Star any tool from its header bar to pin it to your sidebar and dashboard.</p>`;
+
+    [recEl, favEl].forEach((el) => el.querySelectorAll('[data-jump]').forEach((b) => { b.onclick = () => openTool(b.dataset.jump); }));
+  }
+
   function cardHtml(t) {
+    const m = CAT_META[t.category] || { color: 'var(--blue)' };
     return `
-      <button class="tool-card" data-id="${t.id}" data-cat="${esc(t.category)}">
+      <button class="tool-card" data-id="${t.id}">
         <div class="tool-card-top">
-          <span class="tool-icon-badge">${t.icon}</span>
+          <span class="tool-icon-badge" style="background:${m.color}">${t.icon}</span>
           <span class="tool-card-tag">${esc(t.category)}</span>
         </div>
         <div class="tool-card-title">${esc(t.name)}</div>
@@ -1232,68 +1282,95 @@
       </button>`;
   }
 
-  function renderHomeGrid() {
-    const home = $('#homeView');
-    let list = filterTools();
-    if (activeCategory === 'Pinned') list = list.filter((t) => pins.includes(t.id));
-    else if (activeCategory !== 'All') list = list.filter((t) => t.category === activeCategory);
-
-    if (!list.length) {
-      home.innerHTML = `<div class="panel" style="text-align:center;color:var(--text-muted)">No tools match your filter.</div>`;
-      return;
-    }
-
-    let html = '';
-    if (pins.length && activeCategory === 'All' && !searchQuery.trim()) {
-      const pinned = TOOLS.filter((t) => pins.includes(t.id));
-      if (pinned.length) {
-        html += `<h3 class="home-section-title">★ Pinned Tools</h3><div class="card-grid">${pinned.map(cardHtml).join('')}</div>`;
-      }
-    }
-
-    for (const [cat, items] of getCategories(list)) {
-      html += `<h3 class="home-section-title">${esc(cat)}</h3><div class="card-grid">${items.map(cardHtml).join('')}</div>`;
-    }
-
-    home.innerHTML = html;
-    home.querySelectorAll('.tool-card').forEach((c) => {
-      c.onclick = () => openTool(c.dataset.id);
-    });
+  function setSbActive(id) {
+    ['#navHomeBtn', '#navRecentBtn', '#navFavBtn'].forEach((s) => $(s)?.classList.remove('active'));
+    if (id) $(id)?.classList.add('active');
   }
 
   function renderHome() {
     activeToolId = null;
+    activeCategory = null;
     if (location.hash) location.hash = '';
+    closeDrawer();
+    setSbActive('#navHomeBtn');
+    $('#topbarBreadcrumb').textContent = 'Dashboard';
 
+    $('#catalogView').classList.add('hidden');
     $('#toolWorkspace').classList.add('hidden');
-    $('#heroBanner').classList.remove('hidden');
-    $('#categoryBar').classList.remove('hidden');
-    $('#homeView').classList.remove('hidden');
+    $('#dashboardView').classList.remove('hidden');
 
-    renderCategoryBar();
-    renderHomeGrid();
+    renderSidebarCats();
+    renderCatGrid();
+    renderMiniLists();
+  }
+
+  function openCatalog(mode, customList = null) {
+    activeToolId = null;
+    closeDrawer();
+    $('#dashboardView').classList.add('hidden');
+    $('#toolWorkspace').classList.add('hidden');
+    $('#catalogView').classList.remove('hidden');
+
+    let list = TOOLS;
+    let title = `All ${TOOLS.length} Tools`;
+    activeCategory = null;
+
+    if (customList) {
+      list = customList;
+      title = mode;
+      setSbActive(null);
+    } else if (mode === 'Recent') {
+      list = recentIds.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean);
+      title = 'Recently Used Tools';
+      setSbActive('#navRecentBtn');
+    } else if (mode === 'Favorites') {
+      list = pins.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean);
+      title = 'Your Favorites';
+      setSbActive('#navFavBtn');
+    } else if (mode !== 'All') {
+      activeCategory = mode;
+      list = TOOLS.filter((t) => t.category === mode);
+      title = mode;
+      setSbActive(null);
+    } else {
+      setSbActive('#navHomeBtn');
+    }
+
+    $('#topbarBreadcrumb').textContent = `Dashboard / ${title}`;
+    $('#catalogTitle').textContent = title;
+    $('#catalogCount').textContent = `${list.length} tool${list.length === 1 ? '' : 's'}`;
+    const grid = $('#catalogGrid');
+    grid.innerHTML = list.length
+      ? list.map(cardHtml).join('')
+      : `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--ink-3)">No tools found here yet.</div>`;
+    grid.querySelectorAll('.tool-card').forEach((c) => { c.onclick = () => openTool(c.dataset.id); });
+    renderSidebarCats();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function openTool(id) {
     const tool = TOOLS.find((t) => t.id === id);
     if (!tool) return renderHome();
     activeToolId = id;
+    activeCategory = tool.category;
     location.hash = id;
+    closeDrawer();
+    setSbActive(null);
 
-    $('#heroBanner').classList.add('hidden');
-    $('#categoryBar').classList.add('hidden');
-    $('#homeView').classList.add('hidden');
+    recentIds = [id, ...recentIds.filter((x) => x !== id)].slice(0, 8);
+    localStorage.setItem(STORAGE_RECENT, JSON.stringify(recentIds));
 
+    $('#topbarBreadcrumb').textContent = `Dashboard / ${tool.category} / ${tool.name}`;
+    $('#dashboardView').classList.add('hidden');
+    $('#catalogView').classList.add('hidden');
     $('#toolWorkspace').classList.remove('hidden');
+
     $('#activeCategoryBadge').textContent = tool.category;
     $('#activeToolTitle').textContent = `${tool.icon} ${tool.name}`;
     $('#activeToolDesc').textContent = tool.desc;
 
     const pinBtn = $('#pinCurrentBtn');
-    const updatePinBtn = () => {
-      const pinned = pins.includes(id);
-      pinBtn.textContent = pinned ? '★ Pinned' : '☆ Pin';
-    };
+    const updatePinBtn = () => { pinBtn.textContent = pins.includes(id) ? '★ Starred' : '☆ Star'; };
     updatePinBtn();
     pinBtn.onclick = () => {
       pins = pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id];
@@ -1304,7 +1381,37 @@
     const view = $('#toolView');
     view.innerHTML = '';
     tool.render(view);
+    renderSidebarCats();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // --- Drop Anything Detector ---
+  const handleDroppedFile = (file) => {
+    if (!file) return;
+    const n = file.name.toLowerCase();
+    const t = file.type;
+    if (t === 'application/pdf' || n.endsWith('.pdf')) {
+      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.id.startsWith('pdf') || x.id === 'images-to-pdf'));
+    } else if (t.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/.test(n)) {
+      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.id.startsWith('image') || x.id === 'exif-strip' || x.id === 'qr-scanner' || x.id === 'favicon-gen'));
+    } else if (/\.(csv|xlsx|xls)$/.test(n)) {
+      openTool('csv-excel');
+    } else if (n.endsWith('.json')) {
+      openTool('json-formatter');
+    } else if (n.endsWith('.zip')) {
+      openTool('zip-tool');
+    } else {
+      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.category === 'Text & Writing' || x.id === 'base64'));
+    }
+    toast(`Detected ${file.name}`);
+  };
+
+  const dropAny = $('#dropAnything');
+  if (dropAny) {
+    $('#dropAnythingInput').onchange = (e) => handleDroppedFile(e.target.files[0]);
+    dropAny.ondragover = (e) => { e.preventDefault(); dropAny.classList.add('dragover'); };
+    dropAny.ondragleave = () => dropAny.classList.remove('dragover');
+    dropAny.ondrop = (e) => { e.preventDefault(); dropAny.classList.remove('dragover'); handleDroppedFile(e.dataTransfer.files[0]); };
   }
 
   // --- Command Palette (Ctrl+K) ---
@@ -1316,9 +1423,7 @@
     inp.focus();
   }
 
-  function closeCmd() {
-    $('#cmdModal').classList.add('hidden');
-  }
+  function closeCmd() { $('#cmdModal').classList.add('hidden'); }
 
   function renderCmdResults(q) {
     const ql = q.trim().toLowerCase();
@@ -1326,40 +1431,45 @@
     const res = $('#cmdResults');
     res.innerHTML = hits.length
       ? hits.map((t) => `<button class="cmd-item" data-id="${t.id}"><span>${t.icon} ${esc(t.name)}</span><span class="cmd-item-cat">${esc(t.category)}</span></button>`).join('')
-      : `<div style="padding:14px;color:var(--text-muted);font-size:0.85rem">No matching tools</div>`;
-    res.querySelectorAll('.cmd-item').forEach((b) => {
-      b.onclick = () => { closeCmd(); openTool(b.dataset.id); };
-    });
+      : `<div style="padding:14px;color:var(--ink-3);font-size:0.85rem">No matching tools</div>`;
+    res.querySelectorAll('.cmd-item').forEach((b) => { b.onclick = () => { closeCmd(); openTool(b.dataset.id); }; });
   }
 
-  // --- Theme, Search & Init ---
+  // --- Theme, Events & Init ---
   function setTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(STORAGE_THEME, theme);
   }
-
   setTheme(localStorage.getItem(STORAGE_THEME) || 'light');
 
-  $('#themeToggle').onclick = () => {
-    setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-  };
+  $('#themeToggle').onclick = () => setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  $('#menuToggle').onclick = () => { $('#sidebar').classList.add('open'); $('#drawerBackdrop').classList.remove('hidden'); };
+  $('#closeSidebarBtn').onclick = closeDrawer;
+  $('#drawerBackdrop').onclick = closeDrawer;
 
-  $('#homeBtn').onclick = renderHome;
   $('#brandHomeBtn').onclick = renderHome;
+  $('#navHomeBtn').onclick = renderHome;
+  $('#catBackBtn').onclick = renderHome;
+  $('#homeBtn').onclick = renderHome;
+  $('#navRecentBtn').onclick = () => openCatalog('Recent');
+  $('#viewRecentAll').onclick = () => openCatalog('Recent');
+  $('#navFavBtn').onclick = () => openCatalog('Favorites');
+  $('#viewFavAll').onclick = () => openCatalog('Favorites');
+  $('#browseAllBtn').onclick = () => openCatalog('All');
+  $('#sbAllToolsBtn').onclick = () => openCatalog('All');
+  $('#whyLocalBtn').onclick = () => toast('All 51 tools run 100% locally in your browser — 0 bytes are uploaded to any server.');
 
   $('#cmdOpenBtn').onclick = openCmd;
   $('#cmdModal').onclick = (e) => { if (e.target.id === 'cmdModal') closeCmd(); };
   $('#cmdInput').addEventListener('input', (e) => renderCmdResults(e.target.value));
 
-  const heroSearch = $('#heroSearch');
-  if (heroSearch) {
-    heroSearch.addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      renderHomeGrid();
-    });
-  }
+  $('#sidebarSearch').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) return renderHome();
+    openCatalog(`Search: "${e.target.value}"`, TOOLS.filter((t) => `${t.name} ${t.category} ${t.keywords} ${t.desc}`.toLowerCase().includes(q)));
+  });
 
-  document.querySelectorAll('.quick-chip[data-jump]').forEach((b) => {
+  document.querySelectorAll('.qa-pill[data-jump]').forEach((b) => {
     b.onclick = () => openTool(b.dataset.jump);
   });
 

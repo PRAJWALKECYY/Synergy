@@ -3,91 +3,192 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Synergy — Free Client-Side Tools, Zero Uploads</title>
-  <meta name="description" content="51 free browser-local tools for images, PDFs, JSON, CSV, code, design, QR codes, audio, and security. Zero uploads, no sign-up." />
+  <title>Synergy — 51 Free Online Tools, No Upload</title>
+  <meta name="description" content="51 free online tools for images, PDFs, JSON, CSV, code, design, QR codes, audio, and security. 100% browser-local, zero uploads, no sign-up." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
-  <header class="jk-header">
-    <div class="jk-header-inner">
-      <button id="brandHomeBtn" class="brand" title="Back to all tools">
-        <span class="brand-logo">⚡</span>
-        <div class="brand-text">
-          <h1>Synergy</h1>
-        </div>
-        <span class="privacy-badge">● 100% Browser-Local</span>
-      </button>
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
 
-      <div class="topbar-right">
-        <button id="cmdOpenBtn" class="cmd-trigger" title="Quick Jump (Ctrl+K)">
-          <span>⌕ Quick search…</span>
-          <kbd>Ctrl K</kbd>
+  <div class="jk-shell">
+    <!-- Left Sidebar (JellyKit layout) -->
+    <aside id="sidebar" class="jk-sidebar" aria-label="Sidebar">
+      <div class="jk-sb-top">
+        <button id="brandHomeBtn" class="brand" title="Dashboard">
+          <span class="brand-logo">⚡</span>
+          <span class="brand-name">SYNERGY</span>
         </button>
-        <button id="themeToggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle theme">◐</button>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close sidebar">✕</button>
       </div>
-    </div>
-  </header>
 
-  <main class="jk-main">
-    <!-- Centered Hero (Home Only) -->
-    <section id="heroBanner" class="jk-hero">
-      <span class="hero-eyebrow">⚡ 51 Browser-Local Tools • Zero Uploads • No Sign-Up</span>
-      <h2>Every utility you need,<br />right in your browser.</h2>
-      <p>Fast, private, client-side tools for PDFs, images, spreadsheets, QR codes, OCR, code, design, and security.</p>
-
-      <div class="jk-search-box">
+      <div class="jk-sb-search">
         <span class="search-icon">⌕</span>
-        <input id="heroSearch" type="search" placeholder="Search tools (e.g. pdf, sign, crop, exif, qr, json, password)…" autocomplete="off" />
-        <kbd>Ctrl K</kbd>
+        <input id="sidebarSearch" type="search" placeholder="Search 51 tools" autocomplete="off" />
+        <kbd>⌘K</kbd>
       </div>
 
-      <div class="quick-chips">
-        <button class="quick-chip" data-jump="pdf-merge">📚 Merge PDF</button>
-        <button class="quick-chip" data-jump="pdf-sign">✍️ Sign PDF</button>
-        <button class="quick-chip" data-jump="image-compressor">🖼️ Compress Image</button>
-        <button class="quick-chip" data-jump="exif-strip">🛡️ Strip EXIF</button>
-        <button class="quick-chip" data-jump="qr-generator">📱 QR Code</button>
-        <button class="quick-chip" data-jump="json-formatter">{} JSON</button>
-        <button class="quick-chip" data-jump="password-gen">🔑 Password Vault</button>
+      <div class="jk-sb-nav">
+        <button class="sb-link active" id="navHomeBtn"><span class="sb-ico">⌂</span> Home</button>
+        <button class="sb-link" id="navRecentBtn"><span class="sb-ico">🕒</span> Recent</button>
+        <button class="sb-link" id="navFavBtn"><span class="sb-ico">☆</span> Favorites</button>
       </div>
-    </section>
 
-    <!-- Category Filter Pills (Home Only) -->
-    <div id="categoryBar" class="category-bar" role="tablist" aria-label="Filter by category"></div>
+      <div class="jk-sb-label">Categories (51 Tools)</div>
+      <nav id="sbCategories" class="jk-sb-cats" aria-label="Categories"></nav>
 
-    <!-- Home Directory Grid -->
-    <section id="homeView" class="home-view"></section>
+      <div class="jk-sb-footer">
+        <button id="sbAllToolsBtn" class="sb-foot-link">All 51 Tools</button>
+        <span>•</span>
+        <span>Zero Uploads</span>
+      </div>
+    </aside>
 
-    <!-- Focused Single-Tool Workspace -->
-    <section id="toolWorkspace" class="tool-workspace hidden">
-      <div class="tool-ws-bar">
-        <button id="homeBtn" class="btn btn-sm">← All Tools</button>
-        <div class="row">
-          <span id="activeCategoryBadge" class="category-badge"></span>
-          <button id="pinCurrentBtn" class="btn btn-sm" title="Pin/Unpin tool">☆ Pin</button>
+    <!-- Main Area -->
+    <div class="jk-body">
+      <header class="jk-topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
+          <span id="topbarBreadcrumb" class="topbar-crumb">Dashboard</span>
         </div>
-      </div>
-      <div class="tool-header">
-        <h2 id="activeToolTitle"></h2>
-        <p id="activeToolDesc" class="tool-desc"></p>
-      </div>
-      <div id="toolView" class="tool-view"></div>
-    </section>
-  </main>
+        <div class="topbar-right">
+          <button id="cmdOpenBtn" class="cmd-trigger" title="Search (Ctrl+K)">
+            <span>⌕ Search 51 tools</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <span class="free-pill">● Free • Local</span>
+          <button id="themeToggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle theme">◐</button>
+        </div>
+      </header>
 
-  <footer class="jk-footer">
-    <span>⚡ Synergy — 100% browser-local tools. Your files never leave your device.</span>
-  </footer>
+      <main class="jk-content">
+        <!-- Dashboard Home View -->
+        <div id="dashboardView">
+          <!-- 2-Column Hero + Drop Anything -->
+          <section class="jk-hero-grid">
+            <div class="jk-hero-left">
+              <div class="hero-badges">
+                <span class="hero-badge"><span class="dot-green">●</span> 51 Tools • Free Forever</span>
+                <span class="hero-badge">No Upload • No Sign-Up • No Watermark</span>
+              </div>
+              <h2 class="hero-title">
+                Synergy Site:<br />
+                <mark class="hero-hl">51 Free Online Tools</mark> in<br />
+                Your Browser.
+              </h2>
+              <p class="hero-sub">
+                51 free online tools that run entirely in your browser across 8 categories — no uploads, no sign-up, no watermarks.
+              </p>
+              <div class="row">
+                <button id="browseAllBtn" class="btn btn-dark">Browse all 51 tools</button>
+                <button id="whyLocalBtn" class="btn">Why zero-upload local tools?</button>
+              </div>
+            </div>
+
+            <label id="dropAnything" class="jk-drop-card">
+              <div class="drop-icon-box">📤</div>
+              <strong>Drop anything</strong>
+              <span class="drop-sub">We detect your file locally and open matching free tools.</span>
+              <div class="drop-types">
+                <span>Image</span><span>PDF</span><span>CSV</span><span>JSON</span><span>ZIP</span><span>Text</span>
+              </div>
+              <span class="btn btn-dark btn-sm" style="margin-top:8px">Choose file</span>
+              <span class="drop-note"><span class="dot-green">●</span> 0 bytes uploaded — runs on this device</span>
+              <input id="dropAnythingInput" type="file" hidden />
+            </label>
+          </section>
+
+          <!-- Quick Actions -->
+          <section class="jk-section">
+            <div class="sec-head">
+              <h3>Quick actions</h3>
+              <span class="sec-meta">100% Free • Instant Launch</span>
+            </div>
+            <div class="quick-actions-row">
+              <button class="qa-pill" data-jump="hash-jwt">JWT Decoder</button>
+              <button class="qa-pill" data-jump="json-csv">CSV to JSON</button>
+              <button class="qa-pill" data-jump="json-formatter">JSON Formatter</button>
+              <button class="qa-pill" data-jump="regex-tester">Regex Tester</button>
+              <button class="qa-pill" data-jump="pdf-merge">Merge PDF</button>
+              <button class="qa-pill" data-jump="pdf-sign">Sign PDF</button>
+              <button class="qa-pill" data-jump="image-compressor">Compress Image</button>
+              <button class="qa-pill" data-jump="image-crop">Crop Image</button>
+              <button class="qa-pill" data-jump="exif-strip">Strip EXIF</button>
+              <button class="qa-pill" data-jump="qr-generator">QR Code</button>
+              <button class="qa-pill" data-jump="password-gen">Password Gen</button>
+              <button class="qa-pill" data-jump="invoice-gen">Invoice PDF</button>
+            </div>
+          </section>
+
+          <!-- Recently Used & Your Favorites -->
+          <section class="jk-section grid-2">
+            <div class="mini-panel">
+              <div class="mini-head">
+                <strong>Recently used</strong>
+                <button id="viewRecentAll" class="link-btn">All →</button>
+              </div>
+              <div id="recentList" class="mini-list">
+                <p class="mini-empty">Tools you open appear here automatically. Everything stays in your browser.</p>
+              </div>
+            </div>
+            <div class="mini-panel">
+              <div class="mini-head">
+                <strong>Your favorites</strong>
+                <button id="viewFavAll" class="link-btn">Manage →</button>
+              </div>
+              <div id="favList" class="mini-list">
+                <p class="mini-empty">Star any tool from its header bar to pin it to your sidebar and dashboard.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Browse Categories Grid -->
+          <section class="jk-section">
+            <div class="sec-head">
+              <h3>Browse 8 categories (51 free tools)</h3>
+              <span class="sec-meta">Zero sign-up • Zero limits</span>
+            </div>
+            <div id="catGrid" class="cat-grid"></div>
+          </section>
+        </div>
+
+        <!-- Filtered / Category / All Tools List View -->
+        <div id="catalogView" class="hidden">
+          <div class="tool-ws-bar">
+            <button id="catBackBtn" class="btn btn-sm">← Back to Dashboard</button>
+            <span id="catalogCount" class="sec-meta"></span>
+          </div>
+          <h2 id="catalogTitle" style="margin:0 0 16px;font-size:1.5rem"></h2>
+          <div id="catalogGrid" class="card-grid"></div>
+        </div>
+
+        <!-- Focused Single-Tool Workspace -->
+        <div id="toolWorkspace" class="tool-workspace hidden">
+          <div class="tool-ws-bar">
+            <button id="homeBtn" class="btn btn-sm">← Back</button>
+            <div class="row">
+              <span id="activeCategoryBadge" class="category-badge"></span>
+              <button id="pinCurrentBtn" class="btn btn-sm" title="Favorite tool">☆ Star</button>
+            </div>
+          </div>
+          <div class="tool-header">
+            <h2 id="activeToolTitle"></h2>
+            <p id="activeToolDesc" class="tool-desc"></p>
+          </div>
+          <div id="toolView" class="tool-view"></div>
+        </div>
+      </main>
+    </div>
+  </div>
 
   <!-- Command Palette Modal (Ctrl+K) -->
   <div id="cmdModal" class="cmd-modal hidden" role="dialog" aria-modal="true" aria-label="Quick tool search">
     <div class="cmd-box">
       <div class="cmd-input-wrap">
         <span>⌕</span>
-        <input id="cmdInput" type="text" placeholder="Type a tool name or keyword (e.g. pdf, json, qr, exif)…" autocomplete="off" />
+        <input id="cmdInput" type="text" placeholder="Search 51 tools (e.g. pdf, sign, crop, exif, qr, json)…" autocomplete="off" />
         <kbd>ESC</kbd>
       </div>
       <div id="cmdResults" class="cmd-results"></div>
@@ -96,9 +197,9 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="firebase-config.js?v=7"></script>
-  <script src="tools-extra.js?v=7"></script>
-  <script src="tools-more.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="firebase-config.js?v=8"></script>
+  <script src="tools-extra.js?v=8"></script>
+  <script src="tools-more.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
