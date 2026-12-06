@@ -1198,10 +1198,31 @@
     'audio-tts': 'Media', 'tone-gen': 'Media', 'video-frame': 'Media'
   };
 
-  const TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...(window.JELLY_TOOLS || []), ...(window.CATALOG_TOOLS || []), ...(window.PACK_TOOLS || []), ...(window.IMAGE_TOOLS || []), ...CORE_TOOLS].map((t) => ({
+  const BASE_TOOLS = [...(window.EXTRA_TOOLS || []), ...(window.MORE_TOOLS || []), ...(window.JELLY_TOOLS || []), ...(window.CATALOG_TOOLS || []), ...(window.PACK_TOOLS || []), ...(window.IMAGE_TOOLS || []), ...CORE_TOOLS].map((t) => ({
     ...t,
     category: CAT_REMAP[t.id] || t.category
   }));
+
+  const baseMap = new Map(BASE_TOOLS.map((t) => [t.id, t]));
+  const findBase = (id) => baseMap.get(id);
+  const TOOLS_BY_ID = new Map(BASE_TOOLS.map((t) => [t.id, t]));
+
+  (window.JELLY_500_CATALOG || []).forEach((item) => {
+    if (TOOLS_BY_ID.has(item.id)) return;
+    const renderFn = window.RESOLVE_JELLY_RENDER ? window.RESOLVE_JELLY_RENDER(item, findBase) : null;
+    if (!renderFn) return;
+    TOOLS_BY_ID.set(item.id, {
+      id: item.id,
+      name: item.name,
+      icon: item.name.slice(0, 2).toUpperCase(),
+      category: item.category,
+      keywords: `${item.name} ${item.id.replace(/-/g, ' ')} ${item.category}`.toLowerCase(),
+      desc: item.desc,
+      render: renderFn
+    });
+  });
+
+  const TOOLS = [...TOOLS_BY_ID.values()];
 
   const STORAGE_RECENT = 'synergy_recent';
   let recentIds = JSON.parse(localStorage.getItem(STORAGE_RECENT) || '[]');
@@ -1241,18 +1262,22 @@
     const cats = getCategories(TOOLS);
     nav.innerHTML = [...cats.entries()].map(([cat, items]) => {
       const m = CAT_META[cat] || { num: '00', color: 'var(--blue)' };
-      const act = activeCategory === cat ? 'active' : '';
+      const isOpen = activeCategory === cat;
+      const sub = isOpen ? `<div class="sb-sub-list">${items.map((t) => `<button class="sb-sub-item ${t.id === activeToolId ? 'active' : ''}" data-sub="${t.id}">${esc(t.name)}</button>`).join('')}</div>` : '';
       return `
-        <button class="sb-cat-btn ${act}" data-cat="${esc(cat)}">
+        <button class="sb-cat-btn ${isOpen ? 'is-open' : ''}" data-cat="${esc(cat)}">
           <span class="sb-cat-left">
             <span class="cat-num" style="background:${m.color}">${m.num}</span>
             <span>${esc(cat.split(' ')[0])}</span>
           </span>
-          <span class="sb-cat-right">${items.length} ›</span>
-        </button>`;
+          <span class="sb-cat-right">${items.length} ${isOpen ? '▾' : '›'}</span>
+        </button>${sub}`;
     }).join('');
     nav.querySelectorAll('.sb-cat-btn').forEach((b) => {
       b.onclick = () => openCatalog(b.dataset.cat);
+    });
+    nav.querySelectorAll('.sb-sub-item').forEach((b) => {
+      b.onclick = () => openTool(b.dataset.sub);
     });
   }
 
@@ -1394,18 +1419,31 @@
     $('#catalogView').classList.add('hidden');
     $('#toolWorkspace').classList.remove('hidden');
 
-    $('#activeCategoryBadge').textContent = tool.category;
-    $('#activeToolTitle').textContent = `${tool.icon} ${tool.name}`;
+    const m = CAT_META[tool.category] || { color: 'var(--blue)' };
+    const initials = tool.name.split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || 'SY';
+    const badge2 = $('#studioBadge');
+    badge2.textContent = initials;
+    badge2.style.background = m.color;
+
+    $('#activeCategoryBadge').textContent = `${tool.category} • Free Browser Tool`;
+    $('#activeToolTitle').textContent = tool.name;
+    $('#infoCardTitle').textContent = `${tool.name} — Free Browser-Local Tool`;
     $('#activeToolDesc').textContent = tool.desc;
 
     const pinBtn = $('#pinCurrentBtn');
-    const updatePinBtn = () => { pinBtn.textContent = pins.includes(id) ? '★ Starred' : '☆ Star'; };
+    const updatePinBtn = () => { pinBtn.textContent = pins.includes(id) ? '★' : '☆'; };
     updatePinBtn();
     pinBtn.onclick = () => {
       pins = pins.includes(id) ? pins.filter((x) => x !== id) : [...pins, id];
       localStorage.setItem(STORAGE_PINS, JSON.stringify(pins));
       updatePinBtn();
     };
+
+    const related = TOOLS.filter((t) => t.category === tool.category && t.id !== id).slice(0, 8);
+    const relBox = $('#relatedChips');
+    relBox.innerHTML = related.map((t) => `<button class="qa-pill" data-rel="${t.id}">${esc(t.name)}</button>`).join('');
+    relBox.querySelectorAll('[data-rel]').forEach((b) => { b.onclick = () => openTool(b.dataset.rel); });
+    $('#scrollRelatedBtn').onclick = () => $('#studioInfoCard').scrollIntoView({ behavior: 'smooth' });
 
     const view = $('#toolView');
     view.innerHTML = '';
@@ -1420,17 +1458,17 @@
     const n = file.name.toLowerCase();
     const t = file.type;
     if (t === 'application/pdf' || n.endsWith('.pdf')) {
-      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.id.startsWith('pdf') || x.id === 'images-to-pdf'));
-    } else if (t.startsWith('image/') || /\.(png|jpe?g|webp|gif)$/.test(n)) {
-      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.id.startsWith('image') || x.id === 'exif-strip' || x.id === 'qr-scanner' || x.id === 'favicon-gen'));
-    } else if (/\.(csv|xlsx|xls)$/.test(n)) {
+      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.category === 'PDF'));
+    } else if (t.startsWith('image/') || /\.(png|jpe?g|webp|gif|avif|bmp|svg)$/.test(n)) {
+      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.category === 'Images'));
+    } else if (/\.(csv|xlsx|xls|tsv)$/.test(n)) {
       openTool('csv-excel');
     } else if (n.endsWith('.json')) {
       openTool('json-formatter');
     } else if (n.endsWith('.zip')) {
       openTool('zip-tool');
     } else {
-      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.category === 'Text & Writing' || x.id === 'base64'));
+      openCatalog(`Matching tools for "${file.name}"`, TOOLS.filter((x) => x.category === 'Text' || x.id === 'base64'));
     }
     toast(`Detected ${file.name}`);
   };

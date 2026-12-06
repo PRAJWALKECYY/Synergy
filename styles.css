@@ -683,3 +683,85 @@ details.fb-setup summary { cursor: pointer; font-size: 0.84rem; font-weight: 600
 @media (max-width: 900px) {
   .jk-info-grid { grid-template-columns: 1fr; }
 }
+
+/* Sidebar Expandable Sub-List (JellyKit Screenshot Match) */
+.sb-cat-btn.is-open {
+  background: var(--blue);
+  color: var(--on-cat);
+  font-weight: 700;
+}
+.sb-cat-btn.is-open .sb-cat-right { color: var(--on-cat); }
+.sb-sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 0 6px 10px;
+  margin-left: 10px;
+  border-left: 1px solid var(--edge);
+}
+.sb-sub-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--ink-3);
+  padding: 5px 10px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-sub-item:hover { background: var(--hover); color: var(--ink); }
+.sb-sub-item.active { background: var(--ink); color: var(--paper); font-weight: 600; }
+
+/* Studio Tool Header & Info Card */
+.studio-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.studio-head-left { display: flex; align-items: flex-start; gap: 14px; }
+.studio-badge-2 {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--on-cat);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.studio-eyebrow { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.studio-title { margin: 2px 0 8px; font-size: clamp(22px, 2.5vw, 28px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.studio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--acid);
+  color: var(--on-cat);
+}
+.studio-info-card {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  padding: 22px 24px;
+  margin-top: 22px;
+  box-shadow: var(--sh-sm);
+}
+.studio-info-card h3 { margin: 0 0 8px; font-size: 18px; font-weight: 700; }
+.studio-info-card p { margin: 0 0 16px; font-size: 14px; color: var(--ink-2); }
+.studio-spec-table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 14px; }
+.studio-spec-table th, .studio-spec-table td { padding: 9px 12px; border-bottom: 1px solid var(--edge); text-align: left; }
+.studio-spec-table th { background: var(--paper-2); font-weight: 600; font-size: 12.5px; color: var(--ink-2); }
