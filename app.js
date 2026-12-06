@@ -1302,8 +1302,14 @@
 
     const fPills = $('#footerCatPills');
     if (fPills) {
-      fPills.innerHTML = [...cats.entries()].map(([cat, items]) => `<button class="qa-pill" data-fcat="${esc(cat)}">${esc(cat)} (${items.length})</button>`).join('');
-      fPills.querySelectorAll('[data-fcat]').forEach((b) => { b.onclick = () => openCatalog(b.dataset.fcat); });
+      fPills.innerHTML = [...cats.entries()].map(([cat, items]) => `<a class="qa-pill" href="categories/${catSlug(cat)}.html" data-fcat="${esc(cat)}">${esc(cat)} (${items.length})</a>`).join('');
+      fPills.querySelectorAll('[data-fcat]').forEach((b) => {
+        b.onclick = (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          openCatalog(b.dataset.fcat);
+        };
+      });
     }
   }
 
@@ -1340,15 +1346,66 @@
       </button>`;
   }
 
+  const SITE_ORIGIN = 'https://prajwalkc.com.np';
+  const catSlug = (c) => String(c || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const findCatBySlug = (slug) => Object.keys(CAT_META).find((k) => catSlug(k) === String(slug || '').toLowerCase() || k.toLowerCase() === String(slug || '').toLowerCase());
+
+  function setMetaTag(selector, attr, value) {
+    const el = document.querySelector(selector);
+    if (el && value) el.setAttribute(attr, value);
+  }
+
+  function updateSeo({ title, description, canonical, schema }) {
+    document.title = title;
+    setMetaTag('meta[name="description"]', 'content', description);
+    setMetaTag('meta[property="og:title"]', 'content', title);
+    setMetaTag('meta[property="og:description"]', 'content', description);
+    setMetaTag('meta[property="og:url"]', 'content', canonical);
+    setMetaTag('meta[name="twitter:title"]', 'content', title);
+    setMetaTag('meta[name="twitter:description"]', 'content', description);
+    setMetaTag('link[rel="canonical"]', 'href', canonical);
+
+    let ld = document.getElementById('dynamicJsonLd');
+    if (!schema) {
+      if (ld) ld.remove();
+      return;
+    }
+    if (!ld) {
+      ld = document.createElement('script');
+      ld.id = 'dynamicJsonLd';
+      ld.type = 'application/ld+json';
+      document.head.appendChild(ld);
+    }
+    ld.textContent = JSON.stringify(schema);
+  }
+
+  function syncUrl(queryStr, { skipHistory = false, replace = false } = {}) {
+    if (skipHistory) return;
+    try {
+      const target = queryStr ? `?${queryStr}` : window.location.pathname || '/';
+      if (replace) window.history.replaceState(null, '', target);
+      else window.history.pushState(null, '', target);
+    } catch {}
+  }
+
   function setSbActive(id) {
     ['#navHomeBtn', '#navRecentBtn', '#navFavBtn'].forEach((s) => $(s)?.classList.remove('active'));
     if (id) $(id)?.classList.add('active');
   }
 
-  function renderHome() {
+  function renderHome(opts = {}) {
     activeToolId = null;
     activeCategory = null;
-    if (location.hash) location.hash = '';
+    if (location.hash) {
+      try { history.replaceState(null, '', window.location.pathname || '/'); } catch { location.hash = ''; }
+    }
+    syncUrl('', opts);
+    updateSeo({
+      title: `Synergy — ${TOOLS.length} Free Online Tools, No Upload`,
+      description: `${TOOLS.length} free online tools across 12 categories for images, PDFs, JSON, CSV, code, design, QR codes, audio, and security. 100% browser-local, zero uploads.`,
+      canonical: `${SITE_ORIGIN}/`,
+      schema: null
+    });
     closeDrawer();
     setSbActive('#navHomeBtn');
     $('#topbarBreadcrumb').textContent = 'Dashboard';
@@ -1362,7 +1419,7 @@
     renderMiniLists();
   }
 
-  function openCatalog(mode, customList = null) {
+  function openCatalog(mode, customList = null, opts = {}) {
     activeToolId = null;
     closeDrawer();
     $('#dashboardView').classList.add('hidden');
@@ -1377,21 +1434,75 @@
       list = customList;
       title = mode;
       setSbActive(null);
+      if (opts.queryText) syncUrl(`q=${encodeURIComponent(opts.queryText)}`, { ...opts, replace: true });
+      updateSeo({
+        title: `${title} | Synergy Free Online Tools`,
+        description: `Browse ${list.length} free browser-local tools matching ${title} on Synergy. Zero uploads, zero sign-up.`,
+        canonical: `${SITE_ORIGIN}/`,
+        schema: null
+      });
     } else if (mode === 'Recent') {
       list = recentIds.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean);
       title = 'Recently Used Tools';
       setSbActive('#navRecentBtn');
+      syncUrl('view=recent', opts);
+      updateSeo({
+        title: 'Recently Used Tools | Synergy',
+        description: 'Your recently opened browser-local tools on Synergy.',
+        canonical: `${SITE_ORIGIN}/`,
+        schema: null
+      });
     } else if (mode === 'Favorites') {
       list = pins.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean);
       title = 'Your Favorites';
       setSbActive('#navFavBtn');
+      syncUrl('view=favorites', opts);
+      updateSeo({
+        title: 'Favorite Tools | Synergy',
+        description: 'Your starred browser-local tools on Synergy.',
+        canonical: `${SITE_ORIGIN}/`,
+        schema: null
+      });
     } else if (mode !== 'All') {
       activeCategory = mode;
       list = TOOLS.filter((t) => t.category === mode);
       title = mode;
       setSbActive(null);
+      const slug = catSlug(mode);
+      const m = CAT_META[mode] || {};
+      syncUrl(`category=${encodeURIComponent(slug)}`, opts);
+      updateSeo({
+        title: `${mode} — ${list.length} Free Browser-Local Tools | Synergy`,
+        description: `${m.desc || `Free local ${mode} tools.`} ${list.length} browser tools on Synergy with zero uploads.`,
+        canonical: `${SITE_ORIGIN}/categories/${slug}.html`,
+        schema: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              name: `${mode} — Free Online Tools`,
+              description: m.desc || `Free local ${mode} tools.`,
+              url: `${SITE_ORIGIN}/categories/${slug}.html`
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+                { '@type': 'ListItem', position: 2, name: mode, item: `${SITE_ORIGIN}/categories/${slug}.html` }
+              ]
+            }
+          ]
+        }
+      });
     } else {
       setSbActive('#navHomeBtn');
+      syncUrl('view=all', opts);
+      updateSeo({
+        title: `All ${TOOLS.length} Free Online Tools | Synergy`,
+        description: `Browse all ${TOOLS.length} free browser-local tools across 12 categories on Synergy. Zero uploads, zero sign-up.`,
+        canonical: `${SITE_ORIGIN}/`,
+        schema: null
+      });
     }
 
     $('#topbarBreadcrumb').textContent = `Dashboard / ${title}`;
@@ -1406,12 +1517,41 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function openTool(id) {
+  function openTool(id, opts = {}) {
     const tool = TOOLS.find((t) => t.id === id);
-    if (!tool) return renderHome();
+    if (!tool) return renderHome(opts);
     activeToolId = id;
     activeCategory = tool.category;
-    location.hash = id;
+    syncUrl(`tool=${encodeURIComponent(id)}`, opts);
+    const catUrl = `${SITE_ORIGIN}/categories/${catSlug(tool.category)}.html`;
+    const toolUrl = `${SITE_ORIGIN}/?tool=${encodeURIComponent(id)}`;
+    updateSeo({
+      title: `${tool.name} — Free Online Tool, No Upload | Synergy`,
+      description: `${tool.desc} 100% free, runs locally in your browser with zero uploads.`,
+      canonical: toolUrl,
+      schema: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'SoftwareApplication',
+            name: tool.name,
+            description: tool.desc,
+            applicationCategory: `${tool.category}Application`,
+            operatingSystem: 'Any',
+            url: toolUrl,
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+              { '@type': 'ListItem', position: 2, name: tool.category, item: catUrl },
+              { '@type': 'ListItem', position: 3, name: tool.name, item: toolUrl }
+            ]
+          }
+        ]
+      }
+    });
     closeDrawer();
     setSbActive(null);
 
@@ -1549,12 +1689,12 @@
   const runLiveSearch = (val) => {
     const q = val.trim().toLowerCase();
     if (!q) return renderHome();
-    openCatalog(`Search: "${val}"`, TOOLS.filter((t) => `${t.name} ${t.category} ${t.keywords} ${t.desc}`.toLowerCase().includes(q)));
+    openCatalog(`Search: "${val}"`, TOOLS.filter((t) => `${t.name} ${t.category} ${t.keywords} ${t.desc}`.toLowerCase().includes(q)), { queryText: val.trim() });
   };
   $('#sidebarSearch').addEventListener('input', (e) => runLiveSearch(e.target.value));
   const mobSearch = $('#mobileSearch');
   if (mobSearch) mobSearch.addEventListener('input', (e) => runLiveSearch(e.target.value));
-  document.querySelector('.mobile-brand-pill')?.addEventListener('click', renderHome);
+  document.querySelector('.mobile-brand-pill')?.addEventListener('click', () => renderHome());
 
   document.querySelectorAll('.qa-pill[data-jump]').forEach((b) => {
     b.onclick = () => openTool(b.dataset.jump);
@@ -1570,13 +1710,38 @@
     }
   });
 
-  window.addEventListener('hashchange', () => {
-    const id = location.hash.replace('#', '');
-    if (id) openTool(id);
-    else renderHome();
-  });
+  function routeFromUrl(opts = { skipHistory: true }) {
+    const params = new URLSearchParams(window.location.search);
+    const toolParam = params.get('tool');
+    const catParam = params.get('category');
+    const qParam = params.get('q');
+    const viewParam = params.get('view');
+    const hashId = location.hash.replace('#', '');
 
-  const initialId = location.hash.replace('#', '');
-  if (initialId && TOOLS.some((t) => t.id === initialId)) openTool(initialId);
-  else renderHome();
+    if (toolParam && TOOLS.some((t) => t.id === toolParam)) {
+      openTool(toolParam, opts);
+    } else if (catParam) {
+      const cat = findCatBySlug(catParam);
+      if (cat) openCatalog(cat, null, opts);
+      else renderHome(opts);
+    } else if (qParam) {
+      const ql = qParam.trim().toLowerCase();
+      openCatalog(`Search: "${qParam.trim()}"`, TOOLS.filter((t) => `${t.name} ${t.category} ${t.keywords} ${t.desc}`.toLowerCase().includes(ql)), { ...opts, queryText: qParam.trim() });
+    } else if (viewParam === 'recent') {
+      openCatalog('Recent', null, opts);
+    } else if (viewParam === 'favorites') {
+      openCatalog('Favorites', null, opts);
+    } else if (viewParam === 'all') {
+      openCatalog('All', null, opts);
+    } else if (hashId && TOOLS.some((t) => t.id === hashId)) {
+      openTool(hashId, opts);
+    } else {
+      renderHome(opts);
+    }
+  }
+
+  window.addEventListener('popstate', () => routeFromUrl({ skipHistory: true }));
+  window.addEventListener('hashchange', () => routeFromUrl({ skipHistory: true }));
+
+  routeFromUrl({ skipHistory: true });
 })();

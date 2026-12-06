@@ -1,0 +1,23 @@
+{
+  "name": "Synergy — 638 Free Online Tools",
+  "short_name": "Synergy",
+  "description": "638 free browser-local tools across 12 categories for images, PDFs, JSON, CSV, code, design, QR codes, audio, and security. Zero uploads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#161513",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "og-image.png",
+      "sizes": "1200x630",
+      "type": "image/png"
+    }
+  ]
+}

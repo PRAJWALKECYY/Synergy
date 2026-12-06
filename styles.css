@@ -108,6 +108,7 @@ html, body {
   padding: 0;
   color: inherit;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .brand-logo {
@@ -181,6 +182,7 @@ html, body {
   font-weight: 500;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
 }
 .sb-link:hover { background: var(--hover); color: var(--ink); }
 .sb-link.active { background: var(--ink); color: var(--paper); font-weight: 600; }
@@ -215,6 +217,7 @@ html, body {
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
+  text-decoration: none;
 }
 .sb-cat-btn:hover, .sb-cat-btn.active { background: var(--hover); color: var(--ink); font-weight: 600; }
 
@@ -409,7 +412,7 @@ mark.hero-hl {
 /* Sections & Quick Actions */
 .jk-section { margin-bottom: 32px; }
 .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.sec-head h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.sec-head h2, .sec-head h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 .sec-meta { font-size: 13px; font-weight: 600; color: var(--ink-3); }
 
 .quick-actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -427,6 +430,7 @@ mark.hero-hl {
   cursor: pointer;
   box-shadow: var(--sh-sm);
   transition: border-color 0.14s, background 0.14s;
+  text-decoration: none;
 }
 .qa-dot {
   width: 7px;
@@ -505,6 +509,7 @@ mark.hero-hl {
   gap: 8px;
   text-align: left;
   color: inherit;
+  text-decoration: none;
 }
 .tool-card:hover { transform: translateY(-2px); border-color: var(--edge-strong); box-shadow: var(--sh); }
 .tool-card-top { display: flex; align-items: center; justify-content: space-between; }
@@ -661,7 +666,7 @@ details.fb-setup summary { cursor: pointer; font-size: 0.84rem; font-weight: 600
   padding: 18px 20px;
   box-shadow: var(--sh-sm);
 }
-.jk-info-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; }
+.jk-info-card h3, .jk-info-card h4 { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; }
 .jk-info-card p { margin: 0; font-size: 13.5px; color: var(--ink-3); }
 
 .jk-faq { display: flex; flex-direction: column; gap: 8px; }
